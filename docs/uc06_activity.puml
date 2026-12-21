@@ -1,0 +1,54 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam activity {
+  BackgroundColor #87CEEB
+  BorderColor #333333
+  FontSize 10
+  StartColor black
+  EndColor black
+}
+skinparam arrow {
+  Color #333333
+  FontSize 9
+}
+skinparam diamond {
+  BackgroundColor #87CEEB
+  BorderColor #333333
+}
+skinparam swimlane {
+  BorderColor #999999
+  TitleBackgroundColor #E5E5E5
+  BackgroundColor white
+  FontSize 11
+}
+
+|Người dùng|
+start
+:Chọn phương thức thanh toán;
+|System|
+if (Chủ đơn và đơn còn hiệu lực?) then (không)
+  :Từ chối, báo lỗi;
+  stop
+endif
+:Tạo mã QR hoặc liên kết thanh toán;
+:Tạo hoặc dùng lại giao dịch chờ;
+:Trả thông tin thanh toán và hạn;
+|Người dùng|
+:Quét mã hoặc mở liên kết và thanh toán;
+|System|
+if (Cổng xác nhận thanh toán?) then (chưa)
+  :Chờ, kiểm tra lại sau;
+else (có)
+  if (Thông tin hợp lệ và số tiền khớp?) then (không)
+    :Đánh dấu thất bại, ghi nhật ký;
+    stop
+  endif
+  :Đánh dấu đơn đã thanh toán;
+  :Ghi nhật ký và thông báo;
+endif
+|Người dùng|
+:Xem đơn đã thanh toán;
+stop
+@enduml

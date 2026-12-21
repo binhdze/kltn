@@ -1,0 +1,54 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam activity {
+  BackgroundColor #87CEEB
+  BorderColor #333333
+  FontSize 10
+  StartColor black
+  EndColor black
+}
+skinparam arrow {
+  Color #333333
+  FontSize 9
+}
+skinparam diamond {
+  BackgroundColor #87CEEB
+  BorderColor #333333
+}
+skinparam swimlane {
+  BorderColor #999999
+  TitleBackgroundColor #E5E5E5
+  BackgroundColor white
+  FontSize 11
+}
+
+|Người dùng|
+start
+:Chọn đơn, nhập lý do, bấm hủy;
+|System|
+if (Chủ đơn và đơn chưa hủy?) then (không)
+  :Báo lỗi;
+  stop
+endif
+:Đặt đơn đã hủy, ghi lý do và thời điểm;
+:Nhả chỗ cho hệ thống;
+|Người dùng|
+:Xem đơn đã hủy;
+if (Đơn đã thanh toán và muốn hoàn tiền?) then (có)
+  :Nhập lý do và số tiền;
+  |System|
+  if (Đủ điều kiện hoàn tiền?) then (không)
+    :Báo lỗi, yêu cầu nhập lại;
+    stop
+  endif
+  :Tạo phiếu hoàn tiền chờ duyệt;
+  :Thông báo quản trị viên;
+  |Người dùng|
+  :Theo dõi trạng thái phiếu;
+else (không)
+  :Kết thúc;
+endif
+stop
+@enduml

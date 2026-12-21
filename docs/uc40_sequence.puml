@@ -1,0 +1,47 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequence {
+  ArrowColor #333333
+  ActorBorderColor #333333
+  LifeLineBorderColor #999999
+  ParticipantBackgroundColor white
+  ParticipantBorderColor #333333
+  FontSize 9
+}
+autonumber
+
+actor "Người dùng" as User
+participant "GD_ChiHuongAR" as UI
+participant "Thiết bị" as Device
+participant "Hệ thống tính hướng" as Geo
+
+User -> UI : bấm chỉ hướng AR
+UI -> Device : kiểm tra hỗ trợ AR
+alt Không hỗ trợ
+  UI --> User : hiển thị chỉ đường thường
+else Hỗ trợ
+  UI -> Device : yêu cầu quyền camera và vị trí
+  alt Người dùng từ chối
+    Device --> UI : chưa được cấp quyền
+    UI --> User : thông báo và nút mở cài đặt
+  else Đã cấp quyền
+    Device -> Geo : vị trí hiện tại và hướng camera
+    Geo --> UI : khoảng cách và góc lệch
+    UI --> User : mũi tên chỉ hướng, khoảng cách, gợi ý
+    loop Khi còn di chuyển
+      Device -> Geo : cập nhật vị trí và hướng
+      Geo --> UI : hướng mới và khoảng cách mới
+      alt Đã đến gần điểm đến
+        UI --> User : thông báo đã đến nơi
+      else Còn xa
+        UI --> User : cập nhật mũi tên chỉ dẫn
+      end
+    end
+  end
+end
+
+User -> UI : mở bản đồ
+UI -> Device : mở ứng dụng bản đồ với tọa độ điểm đến
+@enduml

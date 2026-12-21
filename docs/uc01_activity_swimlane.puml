@@ -1,0 +1,62 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam activity {
+  BackgroundColor #87CEEB
+  BorderColor #333333
+  FontSize 10
+  StartColor black
+  EndColor black
+}
+skinparam arrow {
+  Color #333333
+  FontSize 9
+}
+skinparam diamond {
+  BackgroundColor #87CEEB
+  BorderColor #333333
+}
+skinparam swimlane {
+  BorderColor #999999
+  TitleBackgroundColor #E5E5E5
+  BackgroundColor white
+  FontSize 11
+}
+
+|Khách truy cập|
+start
+
+|Hệ thống VinTravel|
+:Người dùng chọn đăng ký
+bằng OTP;
+:Nhập email và mật khẩu;
+:Kiểm tra email chưa tồn tại
+và giới hạn 3 lần trong 10 phút;
+:Sinh OTP 6 chữ số và
+lưu bản ghi chờ;
+if (Gửi email OTP
+thành công?) then (có)
+  |Khách truy cập|
+  :Nhận email và nhập OTP;
+  |Hệ thống VinTravel|
+  if (OTP đúng và
+  còn hiệu lực?) then (có)
+    :Tạo người dùng và xóa
+    bản ghi chờ;
+    :Phát access token và
+    refresh token;
+    :Thông báo đăng ký
+    thành công;
+  else (không)
+    :Thông báo OTP sai
+    hoặc hết hạn;
+  endif
+else (không)
+  :Thông báo gửi email
+  không thành công;
+endif
+
+|Khách truy cập|
+stop
+@enduml

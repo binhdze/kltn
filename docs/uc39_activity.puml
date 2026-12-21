@@ -1,0 +1,53 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam activity {
+  BackgroundColor #87CEEB
+  BorderColor #333333
+  FontSize 10
+  StartColor black
+  EndColor black
+}
+skinparam arrow {
+  Color #333333
+  FontSize 9
+}
+skinparam diamond {
+  BackgroundColor #87CEEB
+  BorderColor #333333
+}
+skinparam swimlane {
+  BorderColor #999999
+  TitleBackgroundColor #E5E5E5
+  BackgroundColor white
+  FontSize 11
+}
+
+|Người dùng|
+start
+:Mở lịch trình của tôi;
+:Nhập tên lịch trình mới;
+|System|
+if (Tên hợp lệ?) then (không)
+  :Yêu cầu nhập lại;
+  stop
+endif
+:Tạo lịch trình gắn người dùng;
+:Trả danh sách lịch trình;
+|Người dùng|
+:Mở lịch trình, chọn ngày thứ;
+:Chọn đơn đặt chỗ hoặc nhập hoạt động riêng;
+|System|
+if (Ngày hợp lệ và có nội dung?) then (không)
+  :Yêu cầu chỉnh sửa;
+  stop
+endif
+:Thêm hoạt động vào ngày;
+:Nhóm hoạt động theo từng ngày;
+|Người dùng|
+:Xem hoạt động theo ngày;
+:Có thể mở đơn, chỉ hướng hoặc xóa mục;
+|System|
+:Lưu thay đổi;
+@enduml

@@ -1,0 +1,75 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequence {
+  ArrowColor #333333
+  ActorBorderColor #333333
+  LifeLineBorderColor #999999
+  ParticipantBackgroundColor white
+  ParticipantBorderColor #333333
+  BoxBackgroundColor white
+  BoxBorderColor #999999
+  FontSize 9
+}
+autonumber
+
+actor "Khách truy cập" as User
+participant "GD_TimKiem" as SearchUI
+participant "GD_ChiTiet" as DetailUI
+participant "ServiceController" as Ctrl
+participant "ServiceCatalogService" as Svc
+database "ServiceRepository" as ServiceDB
+participant "PartnerPublicController" as ProviderCtrl
+database "PartnerRepository" as PartnerDB
+
+User -> SearchUI : Nhập từ khóa, chọn loại và điểm đến
+SearchUI -> Ctrl : GET /services?q&type&destinationId&page
+Ctrl -> Svc : publicSearch(type, q, destinationId, pageable)
+Svc -> ServiceDB : search(active, type, keyword, destinationId, pageable)
+ServiceDB --> Svc : trang dịch vụ
+Svc -> PartnerDB : findById(partnerId) cho từng dịch vụ
+PartnerDB --> Svc : tên và publicId của đối tác
+
+alt Có dịch vụ phù hợp
+  Svc --> Ctrl : danh sách ServiceDTO
+  Ctrl --> SearchUI : trang kết quả
+  SearchUI --> User : Hiển thị danh sách dịch vụ
+  User -> SearchUI : Chọn một dịch vụ
+  SearchUI -> DetailUI : Mở trang chi tiết
+  DetailUI -> Ctrl : GET /services/{publicId}
+  Ctrl -> Svc : publicGet(publicId)
+  Svc -> ServiceDB : findByPublicId(publicId)
+  ServiceDB --> Svc : ServiceEntity
+  Svc -> Svc : toPublicDto(service)
+  Svc --> Ctrl : ServiceDTO
+  Ctrl --> DetailUI : thông tin chi tiết
+  DetailUI --> User : Hiển thị ảnh, giá và mô tả
+  User -> DetailUI : Chọn xem nhà cung cấp
+  DetailUI -> ProviderCtrl : GET /providers/{publicId}
+  ProviderCtrl -> PartnerDB : findByPublicId(publicId)
+  PartnerDB --> ProviderCtrl : Partner
+  ProviderCtrl -> ServiceDB : findAllByPartnerIdAndStatus(active)
+  ServiceDB --> ProviderCtrl : danh sách dịch vụ
+  ProviderCtrl --> DetailUI : thông tin nhà cung cấp
+  DetailUI --> User : Hiển thị công ty, địa chỉ, đánh giá và dịch vụ
+else Không có dịch vụ phù hợp
+  ServiceDB --> Svc : trang rỗng
+  Svc --> Ctrl : danh sách rỗng
+  Ctrl --> SearchUI : kết quả rỗng
+  SearchUI --> User : Hiển thị thông báo không có dịch vụ
+end
+
+alt Dịch vụ chi tiết không tồn tại hoặc không active
+  User -> SearchUI : Chọn một dịch vụ
+  SearchUI -> DetailUI : Mở trang chi tiết
+  DetailUI -> Ctrl : GET /services/{publicId}
+  Ctrl -> Svc : publicGet(publicId)
+  Svc -> ServiceDB : findByPublicId(publicId)
+  ServiceDB --> Svc : không tìm thấy
+  Svc --> Ctrl : SERVICE_NOT_FOUND
+  Ctrl --> DetailUI : lỗi 404
+  DetailUI --> User : Thông báo không tìm thấy dịch vụ
+end
+
+@enduml

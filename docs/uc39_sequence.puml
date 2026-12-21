@@ -1,0 +1,50 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequence {
+  ArrowColor #333333
+  ActorBorderColor #333333
+  LifeLineBorderColor #999999
+  ParticipantBackgroundColor white
+  ParticipantBorderColor #333333
+  FontSize 9
+}
+autonumber
+
+actor "Người dùng" as User
+participant "GD_LichTrinh" as UI
+participant "TripController" as Ctrl
+participant "TripService" as Svc
+database "TripRepository" as TripDB
+database "OrderRepository" as OrderDB
+
+User -> UI : nhập tên lịch trình mới
+UI -> Ctrl : tạo lịch trình
+Ctrl -> Svc : tạo lịch trình cho người dùng
+Svc -> TripDB : lưu lịch trình
+Svc --> UI : lịch trình mới
+
+User -> UI : mở lịch trình
+UI -> Ctrl : lấy chi tiết lịch trình
+Ctrl -> Svc : lấy lịch trình
+Svc -> TripDB : đọc lịch trình và danh sách hoạt động
+Svc --> UI : lịch trình kèm hoạt động
+
+User -> UI : nhập ngày, chọn đơn hoặc hoạt động riêng
+UI -> Ctrl : thêm hoạt động
+Ctrl -> Svc : thêm hoạt động vào ngày
+alt Ngày sai hoặc thiếu nội dung
+  Svc --> UI : yêu cầu chỉnh sửa
+else Hợp lệ
+  Svc -> OrderDB : kiểm tra đơn còn hiệu lực nếu có
+  Svc -> TripDB : lưu hoạt động
+  Svc --> UI : lịch trình cập nhật
+end
+
+User -> UI : xóa một mục
+UI -> Ctrl : xóa hoạt động
+Ctrl -> Svc : xóa hoạt động
+Svc -> TripDB : xóa và lưu
+Svc --> UI : lịch trình mới nhất
+@enduml

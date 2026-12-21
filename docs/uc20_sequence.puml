@@ -1,0 +1,62 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequence {
+  ArrowColor #333333
+  ActorBorderColor #333333
+  LifeLineBorderColor #999999
+  ParticipantBackgroundColor white
+  ParticipantBorderColor #333333
+  FontSize 9
+}
+autonumber
+
+actor "Quản trị viên" as Admin
+participant "GD_QuanLyDon" as UI
+participant "AdminOrderController" as OC
+participant "AdminPaymentController" as PC
+participant "AdminPaymentService" as Svc
+database "OrderRepository" as OrderDB
+database "PaymentTransactionRepository" as PayDB
+database "PaymentAuditLogRepository" as AuditDB
+participant "Thông báo" as Push
+
+Admin -> UI : mở danh sách đơn, lọc
+UI -> OC : yêu cầu danh sách đơn
+OC -> OrderDB : truy vấn theo bộ lọc
+OC --> UI : danh sách đơn
+
+Admin -> UI : xem chi tiết đơn
+UI -> OC : yêu cầu chi tiết đơn
+OC -> PayDB : lịch sử thanh toán
+OC --> UI : đơn và lịch sử thanh toán
+
+Admin -> UI : mở giao dịch chờ đối soát
+UI -> PC : yêu cầu giao dịch chờ
+PC -> PayDB : giao dịch đã nộp minh chứng
+PC --> UI : danh sách minh chứng
+
+Admin -> UI : đối chiếu, bấm xác nhận
+UI -> PC : xác nhận thanh toán
+PC -> Svc : đối soát giao dịch
+Svc -> PayDB : khóa giao dịch
+alt Đã xử lý hoặc đơn không hợp lệ
+  Svc --> PC : thông báo không thể xác nhận
+else Chờ đối soát
+  Svc -> PayDB : cập nhật thành công
+  Svc -> OrderDB : đánh dấu đã thanh toán
+  Svc -> AuditDB : ghi nhật ký kèm mã quản trị
+  Svc -> Push : thông báo người dùng và đối tác
+  Svc --> UI : xác nhận thành công
+end
+
+opt Từ chối minh chứng
+  Admin -> UI : bấm từ chối, nhập lý do
+  UI -> PC : gửi từ chối
+  PC -> Svc : xử lý từ chối
+  Svc -> PayDB : cập nhật thất bại
+  Svc -> AuditDB : ghi nhật ký
+  Svc -> Push : thông báo người dùng
+end
+@enduml

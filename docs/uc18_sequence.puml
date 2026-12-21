@@ -1,0 +1,41 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequence {
+  ArrowColor #333333
+  ActorBorderColor #333333
+  LifeLineBorderColor #999999
+  ParticipantBackgroundColor white
+  ParticipantBorderColor #333333
+  BoxBackgroundColor white
+  BoxBorderColor #999999
+  FontSize 9
+}
+autonumber
+
+actor "Quản trị viên/Đối tác" as Viewer
+participant "GD_Dashboard" as UI
+participant "DashboardController" as Ctrl
+participant "Báo cáo quản trị" as AdminSvc
+participant "Báo cáo đối tác" as PartnerSvc
+database "OrderRepository" as OrderDB
+database "ServiceRepository" as ServiceDB
+
+Viewer -> UI : chọn khoảng thời gian
+alt Là quản trị viên
+  UI -> Ctrl : yêu cầu báo cáo quản trị
+  Ctrl -> AdminSvc : tổng hợp toàn hệ thống
+  AdminSvc -> OrderDB : tổng hợp đơn và doanh thu
+  AdminSvc -> ServiceDB : đếm dịch vụ và người dùng mới
+  AdminSvc --> Ctrl : chỉ số hệ thống
+else Là đối tác
+  UI -> Ctrl : yêu cầu báo cáo đối tác
+  Ctrl -> PartnerSvc : tổng hợp theo đối tác
+  PartnerSvc -> ServiceDB : dịch vụ của đối tác
+  PartnerSvc -> OrderDB : đơn và doanh thu theo dịch vụ
+  PartnerSvc --> Ctrl : chỉ số đối tác
+end
+Ctrl --> UI : thẻ chỉ số, chuỗi thời gian, bảng xếp hạng
+UI --> Viewer : hiển thị biểu đồ và báo cáo
+@enduml

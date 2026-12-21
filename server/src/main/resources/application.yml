@@ -1,0 +1,178 @@
+# ===== App =====
+spring:
+  application:
+    name: vintravel-server
+  config:
+    # Cho phép môi trường local đọc biến từ file .env ở root project.
+    # File thật phải được git-ignore; production truyền biến qua secret manager/container.
+    import: optional:file:../.env[.properties],optional:file:.env[.properties]
+  # Force UTF-8 cho toàn bộ encoding pipeline
+  charset:
+    default-charset: UTF-8
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/vintravel?useSSL=false&serverTimezone=Asia/Ho_Chi_Minh&allowPublicKeyRetrieval=true&characterEncoding=utf8&useUnicode=true}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:root}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    open-in-view: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+        format_sql: true
+  flyway:
+    enabled: ${FLYWAY_ENABLED:false}
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+    baseline-version: 0
+    validate-on-migrate: true
+  # ===== Email SMTP (gửi OTP quên mật khẩu) =====
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${MAIL_SMTP_AUTH:true}
+      mail.smtp.starttls.enable: ${MAIL_SMTP_STARTTLS:true}
+      mail.smtp.starttls.required: ${MAIL_SMTP_REQUIRE_STARTTLS:true}
+    from: ${MAIL_FROM:noreply@vintravel.com}
+
+springdoc:
+  swagger-ui:
+    path: /docs
+  api-docs:
+    path: /openapi
+
+server:
+  port: 4000
+  servlet:
+    context-path: /api
+
+# ===== JWT =====
+jwt:
+  access-secret: ${JWT_ACCESS_SECRET:CHANGE_ME_access_secret_min_32_chars_long}
+  access-expires: 900                # 15 phút (giây)
+  refresh-secret: ${JWT_REFRESH_SECRET:CHANGE_ME_refresh_secret_min_32_chars_long}
+  refresh-expires: 604800            # 7 ngày
+
+# ===== OTP =====
+otp:
+  ttl-seconds: 300
+  ttl-minutes: 5
+  # Chỉ bật tạm ở máy phát triển; production không được ghi OTP vào log.
+  dev-log-enabled: ${OTP_DEV_LOG_ENABLED:false}
+  register:
+    # Chống spam OTP: tối đa 3 lần trong 600 giây (10 phút) cho mỗi email.
+    rate-limit-max: 3
+    rate-limit-window-seconds: 600
+
+# ===== Email display name =====
+booking:
+  confirmation-email:
+    enabled: ${BOOKING_CONFIRMATION_EMAIL_ENABLED:true}
+
+mail:
+  from:
+    name: ${MAIL_FROM_NAME:VinTravel}
+    address: noreply@vintravel.com
+
+# ===== Partner Registration =====
+# Email nội bộ nhận thông báo mỗi khi có đơn đăng ký đối tác mới.
+# Mặc định: partner.support@vintravel.com. Có thể set nhiều email cách nhau bằng dấu phẩy.
+partner:
+  registration:
+    notify-email: partner.support@vintravel.com
+
+# ===== OAuth2 Social Login (Google only) =====
+oauth2:
+  google:
+    client-id: ${GOOGLE_CLIENT_ID:}
+    client-secret: ${GOOGLE_CLIENT_SECRET:}
+    redirect-uri: ${GOOGLE_REDIRECT_URI:http://localhost:4000/api/auth/oauth2/callback/google}
+
+# ===== Payment Providers =====
+payments:
+  mock-enabled: ${PAYMENTS_MOCK_ENABLED:false}
+  demo-mode: ${PAYMENT_DEMO_MODE:false}
+  momo:
+    endpoint: ${MOMO_ENDPOINT:https://test-payment.momo.vn/v2/gateway/api/create}
+    partner-code: ${MOMO_PARTNER_CODE:}
+    access-key: ${MOMO_ACCESS_KEY:}
+    secret-key: ${MOMO_SECRET_KEY:}
+    redirect-url: ${MOMO_REDIRECT_URL:http://localhost:5173/payment/result}
+    ipn-url: ${MOMO_IPN_URL:http://localhost:4000/api/webhooks/payment/momo}
+  vnpay:
+    endpoint: ${VNPAY_ENDPOINT:https://sandbox.vnpayment.vn/apis/vnpay-composer/}
+    tmn-code: ${VNPAY_TMN_CODE:}
+    hash-secret: ${VNPAY_HASH_SECRET:}
+    return-url: ${VNPAY_RETURN_URL:http://localhost:5173/payment/result}
+
+# ===== Bank Transfer (manual — hiện QR trên PaymentPage) =====
+# Thông tin tài khoản ngân hàng dùng để tạo VietQR. Mặc định MB Bank (Quân Đội).
+payment:
+  bank:
+    bank-name: ${PAYMENT_BANK_NAME:}
+    account-number: ${PAYMENT_BANK_ACCOUNT:}
+    account-holder: ${PAYMENT_BANK_HOLDER:}
+    bin: ${PAYMENT_BANK_BIN:}
+
+# ===== CORS =====
+# Danh sách origin FE được phép gọi API (phân cách bằng dấu phẩy).
+# Mặc định: localhost 5173 (Vite) + 5174 (nếu 5173 bận).
+cors:
+  allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:5174,http://localhost:5175,http://127.0.0.1:5173,http://127.0.0.1:5174,http://127.0.0.1:5175,http://localhost:8081,http://localhost:8082,http://127.0.0.1:8081,http://127.0.0.1:8082}
+
+# ===== Cloudinary =====
+# Set enabled=true + 3 credentials (cloud-name / api-key / api-secret) để bật upload Cloudinary.
+# Khi bật, FileStorageService tự chuyển sang upload lên folder `vintravel/<subDir>/` trên
+# Cloudinary thay vì lưu local ở ./uploads/.
+cloudinary:
+  enabled: ${CLOUDINARY_ENABLED:false}
+  cloud-name: ${CLOUDINARY_CLOUD_NAME:}
+  api-key: ${CLOUDINARY_API_KEY:}
+  api-secret: ${CLOUDINARY_API_SECRET:}
+
+# ===== Storage =====
+storage:
+  type: ${STORAGE_TYPE:local}
+  upload-dir: ${STORAGE_LOCAL_DIRECTORY:uploads}
+  local-directory: ${STORAGE_LOCAL_DIRECTORY:./uploads}
+  base-url: /api/files
+  s3:
+    bucket: ${AWS_S3_BUCKET:}
+    region: ${AWS_REGION:ap-southeast-1}
+    endpoint: ${AWS_S3_ENDPOINT:}
+    path-style-access: ${AWS_S3_PATH_STYLE_ACCESS:false}
+
+push-notifications:
+  enabled: ${PUSH_NOTIFICATIONS_ENABLED:false}
+
+# ===== VinTravel AI =====
+# Khóa chỉ đặt ở backend/.env hoặc secret manager, tuyệt đối không đưa vào frontend/mobile.
+ai:
+  gemini:
+    api-key: ${GEMINI_API_KEY:}
+    base-url: ${GEMINI_BASE_URL:https://generativelanguage.googleapis.com/v1beta}
+    model: ${GEMINI_MODEL:gemini-3.5-flash-lite}
+    fallback-model: ${GEMINI_FALLBACK_MODEL:gemini-3.5-flash}
+    # Tắt mặc định để tránh dùng hết quota Google Search miễn phí; AI vẫn trả lời kiến thức tổng quát.
+    web-search-enabled: ${GEMINI_WEB_SEARCH_ENABLED:false}
+
+security:
+  rate-limit:
+    enabled: ${RATE_LIMIT_ENABLED:true}
+    auth-per-minute: ${RATE_LIMIT_AUTH_PER_MINUTE:20}
+    registration-per-minute: ${RATE_LIMIT_REGISTRATION_PER_MINUTE:10}
+    upload-per-minute: ${RATE_LIMIT_UPLOAD_PER_MINUTE:60}
+    chat-per-minute: ${RATE_LIMIT_CHAT_PER_MINUTE:120}
+    ai-per-minute: ${RATE_LIMIT_AI_PER_MINUTE:20}
+
+# ===== Logging =====
+logging:
+  level:
+    org.springframework.security: INFO
+    com.vintravel: DEBUG

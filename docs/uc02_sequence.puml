@@ -1,0 +1,41 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequence {
+  ArrowColor #333333
+  ActorBorderColor #333333
+  LifeLineBorderColor #999999
+  ParticipantBackgroundColor white
+  ParticipantBorderColor #333333
+  BoxBackgroundColor white
+  BoxBorderColor #999999
+  FontSize 9
+}
+autonumber
+
+actor "USER / ADMIN" as User
+participant "GD_DangNhap" as UI
+participant "AuthController" as Ctrl
+participant "AuthService" as Svc
+database "UserRepository" as UserDB
+participant "JwtService" as Jwt
+database "RefreshTokenRepository" as RefreshDB
+
+User -> UI : nhập thư điện tử, mật khẩu
+UI -> Ctrl : yêu cầu đăng nhập
+Ctrl -> Svc : đăng nhập(định danh, mật khẩu)
+Svc -> UserDB : tìm tài khoản theo thư điện tử/SĐT
+UserDB --> Svc : tài khoản
+alt Sai thông tin đăng nhập
+  Svc --> UI : báo lỗi, quay lại nhập
+else Tài khoản bị khóa hoặc thiếu quyền
+  Svc --> UI : từ chối truy cập
+else Hợp lệ
+  Svc -> Jwt : tạo access token và refresh token
+  Jwt --> Svc : token
+  Svc -> RefreshDB : lưu refresh token đã băm
+  Svc --> UI : thông tin xác thực
+  UI --> User : chuyển trang theo vai trò
+end
+@enduml

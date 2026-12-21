@@ -1,0 +1,51 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #3C3C3C
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #3C3C3C
+skinparam ArrowColor #3C3C3C
+skinparam SwimlaneBorderColor #3C3C3C
+skinparam SwimlaneTitleBackgroundColor #F2F2F2
+
+title UC22 – Quản lý banner trang chủ
+
+|Quản trị viên|
+start
+:Mở trang quản lý banner;
+:Nhập tiêu đề, ảnh, liên kết, vị trí, thứ tự, thời hạn;
+
+|Hệ thống|
+if (Dữ liệu hợp lệ?) then (không)
+  :Yêu cầu chỉnh sửa;
+  goto ket_thuc
+endif
+:Lưu banner;
+:Trả kết quả;
+
+|Quản trị viên|
+:Sắp xếp thứ tự, bật hoặc tắt banner;
+
+|Hệ thống|
+if (Cập nhật hợp lệ?) then (không)
+  :Báo lỗi, tải lại danh sách;
+  goto ket_thuc
+endif
+:Cập nhật thứ tự hoặc trạng thái;
+
+|Khách truy cập|
+:Mở trang chủ;
+
+|Hệ thống|
+:Trả banner hoạt động, đúng vị trí, còn hạn;
+:Sắp theo thứ tự hiển thị;
+
+|Khách truy cập|
+:Xem vòng banner, bấm liên kết đích;
+
+|Hệ thống|
+label ket_thuc
+stop
+@enduml

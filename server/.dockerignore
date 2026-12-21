@@ -1,0 +1,17 @@
+target/
+*.jar
+*.war
+*.iml
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+.mvn/
+mvnw
+mvnw.cmd
+.git/
+.gitignore
+README.md
+Dockerfile

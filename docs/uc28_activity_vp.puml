@@ -1,0 +1,39 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #3C3C3C
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #3C3C3C
+skinparam ArrowColor #3C3C3C
+skinparam SwimlaneBorderColor #3C3C3C
+skinparam SwimlaneTitleBackgroundColor #F2F2F2
+
+title UC28 – Phản hồi đánh giá của khách
+
+|Đối tác|
+start
+:Mở danh sách đánh giá của dịch vụ;
+:Chọn đánh giá, nhập phản hồi, bấm gửi;
+
+|Hệ thống|
+if (Đánh giá thuộc dịch vụ của đối tác?) then (không)
+  :Thông báo không có quyền;
+  goto ket_thuc
+endif
+if (Nội dung hợp lệ và được phép phản hồi?) then (không)
+  :Yêu cầu nhập lại hoặc chờ duyệt;
+  goto ket_thuc
+endif
+:Lưu nội dung phản hồi và thời điểm;
+:Thông báo người đã đánh giá;
+:Trả đánh giá đã phản hồi;
+
+|Đối tác|
+:Xem phản hồi trong trang quản lý;
+
+|Hệ thống|
+label ket_thuc
+stop
+@enduml

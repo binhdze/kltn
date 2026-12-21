@@ -1,0 +1,49 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #3C3C3C
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #3C3C3C
+skinparam ArrowColor #3C3C3C
+skinparam SwimlaneBorderColor #3C3C3C
+skinparam SwimlaneTitleBackgroundColor #F2F2F2
+
+title UC21 – Quản lý mã giảm giá
+
+|Quản trị viên|
+start
+:Mở trang mã giảm giá, tạo hoặc chọn mã;
+:Nhập mã, giá trị, điều kiện, thời hạn, lượt dùng;
+
+|Hệ thống|
+if (Cấu hình hợp lệ và mã chưa trùng?) then (không)
+  :Yêu cầu chỉnh sửa;
+  goto ket_thuc
+endif
+:Lưu mã với lượt dùng bằng 0;
+:Trả kết quả;
+
+|Quản trị viên|
+:Xem danh sách, chỉnh sửa hoặc ngưng mã;
+
+|Hệ thống|
+:Khi người dùng áp mã, kiểm tra điều kiện;
+if (Mã hợp lệ và còn lượt?) then (không)
+  :Thông báo mã không hợp lệ;
+  goto ket_thuc
+endif
+:Tính số tiền giảm, giới hạn mức tối đa;
+if (Đơn được xác nhận thanh toán?) then (có)
+  :Khóa mã, tăng lượt dùng;
+  :Lưu lịch sử sử dụng kèm người dùng và đơn;
+endif
+
+|Quản trị viên|
+:Xem lại lượt dùng và doanh số;
+
+|Hệ thống|
+label ket_thuc
+stop
+@enduml

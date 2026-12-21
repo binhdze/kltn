@@ -1,0 +1,53 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequence {
+  ArrowColor #333333
+  ActorBorderColor #333333
+  LifeLineBorderColor #999999
+  ParticipantBackgroundColor white
+  ParticipantBorderColor #333333
+  BoxBackgroundColor white
+  BoxBorderColor #999999
+  FontSize 9
+}
+autonumber
+
+actor "Người dùng" as User
+participant "GD_DatPhong" as UI
+participant "OrderController" as Ctrl
+participant "OrderService" as Svc
+participant "RoomCalendarService" as Cal
+database "HotelRoomRepository" as RoomDB
+database "OrderRepository" as OrderDB
+
+User -> UI : chọn phòng, ngày, số khách
+UI -> Ctrl : yêu cầu lịch trống
+Ctrl -> Cal : tính lịch từng đêm
+Cal -> RoomDB : đọc ghi đè và tồn
+Cal -> OrderDB : đơn đang giữ chỗ
+Cal --> UI : lịch còn lại và giá
+UI --> User : hiển thị lịch
+
+UI -> Ctrl : xem trước thanh toán
+Ctrl -> Cal : tính lại tạm tính
+Ctrl --> UI : tạm tính, tổng tiền
+
+User -> UI : nhập thông tin khách, đặt phòng
+UI -> Ctrl : tạo đơn
+Ctrl -> Svc : xử lý đặt phòng
+alt Chưa đăng nhập hoặc hết phòng
+  Svc --> UI : báo lỗi
+else Hợp lệ
+  Svc -> RoomDB : khóa phòng, kiểm tra tồn
+  Svc -> Cal : tính lại tạm tính
+  alt Tổng tiền khác giá dự kiến
+    Svc --> UI : yêu cầu xem lại giá
+  else Khớp
+    Svc -> OrderDB : lưu đơn chờ thanh toán
+    Svc --> UI : đơn hàng
+    UI --> User : chuyển sang thanh toán
+  end
+end
+@enduml

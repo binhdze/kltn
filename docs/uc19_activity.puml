@@ -1,0 +1,50 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam activity {
+  BackgroundColor #87CEEB
+  BorderColor #333333
+  FontSize 10
+  StartColor black
+  EndColor black
+}
+skinparam arrow {
+  Color #333333
+  FontSize 9
+}
+skinparam diamond {
+  BackgroundColor #87CEEB
+  BorderColor #333333
+}
+skinparam swimlane {
+  BorderColor #999999
+  TitleBackgroundColor #E5E5E5
+  BackgroundColor white
+  FontSize 11
+}
+
+|Quản trị viên|
+start
+:Mở danh sách tài khoản, nhập bộ lọc;
+:Chọn một tài khoản để xem chi tiết;
+:Chọn đổi vai trò hoặc khóa/mở khóa;
+|System|
+if (Có quyền và thao tác hợp lệ?) then (không)
+  :Từ chối thao tác;
+  stop
+endif
+if (Tài khoản đã bị thay đổi bởi người khác?) then (có)
+  :Báo xung đột, tải lại trạng thái;
+  stop
+endif
+:Cập nhật vai trò hoặc trạng thái;
+if (Khóa tài khoản?) then (có)
+  :Thu hồi các phiên làm mới;
+endif
+:Ghi nhật ký kèm mã quản trị viên;
+:Trả kết quả;
+|Quản trị viên|
+:Xem danh sách cập nhật;
+stop
+@enduml

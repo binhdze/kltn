@@ -1,0 +1,15 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'vn.vintravel.spatialar'
+version = '1.0.0'
+
+android {
+  namespace 'vn.vintravel.spatialar'
+}
+
+dependencies {
+  implementation 'com.google.ar:core:1.54.0'
+}

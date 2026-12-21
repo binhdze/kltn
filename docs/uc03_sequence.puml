@@ -1,0 +1,51 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequence {
+  ArrowColor #333333
+  ActorBorderColor #333333
+  LifeLineBorderColor #999999
+  ParticipantBackgroundColor white
+  ParticipantBorderColor #333333
+  BoxBackgroundColor white
+  BoxBorderColor #999999
+  FontSize 9
+}
+autonumber
+
+actor "Khách truy cập" as Guest
+participant "GD_TimKiem" as UI
+participant "ServiceController" as Ctrl
+participant "ServiceCatalogService" as Svc
+database "ServiceRepository" as DB
+
+Guest -> UI : nhập từ khóa, loại, điểm đến
+UI -> Ctrl : yêu cầu tìm dịch vụ
+Ctrl -> Svc : tìm kiếm công khai
+Svc -> DB : lọc dịch vụ đang hoạt động
+DB --> Svc : trang kết quả
+Svc --> UI : danh sách kèm nhà cung cấp
+UI --> Guest : hiển thị thẻ dịch vụ
+opt Tìm theo vị trí
+  Guest -> UI : bật vị trí hiện tại
+  UI -> Ctrl : yêu cầu tìm gần bạn
+  alt Tọa độ hoặc bán kính không hợp lệ
+    Ctrl --> UI : báo lỗi nhập lại
+  else Hợp lệ
+    Ctrl -> Svc : tính khoảng cách, sắp xếp, giới hạn 30
+    Svc --> UI : danh sách gần bạn
+    UI --> Guest : hiển thị trên bản đồ
+  end
+end
+Guest -> UI : chọn một dịch vụ
+UI -> Ctrl : yêu cầu chi tiết
+Ctrl -> Svc : lấy chi tiết theo mã
+Svc -> DB : tìm dịch vụ
+alt Không tồn tại hoặc ngừng hoạt động
+  Svc --> UI : dịch vụ không khả dụng
+else Đang hoạt động
+  Svc --> UI : chi tiết kèm nhà cung cấp
+  UI --> Guest : trang chi tiết, bản đồ, loại phòng
+end
+@enduml

@@ -1,0 +1,51 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequence {
+  ArrowColor #333333
+  ActorBorderColor #333333
+  LifeLineBorderColor #999999
+  ParticipantBackgroundColor white
+  ParticipantBorderColor #333333
+  BoxBackgroundColor white
+  BoxBorderColor #999999
+  FontSize 9
+}
+autonumber
+
+actor "Người dùng" as User
+participant "GD_TinNhan" as UI
+participant "ChatController" as Ctrl
+participant "ChatService" as Svc
+database "ConversationRepository" as ConvDB
+database "MessageRepository" as MsgDB
+participant "Hệ thống thông báo" as Push
+
+User -> UI : bấm Nhắn tin cho đối tác
+UI -> Ctrl : yêu cầu mở hội thoại
+Ctrl -> Svc : mở hoặc tạo hội thoại
+alt Chưa có hội thoại
+  Svc -> ConvDB : tạo hội thoại
+end
+Svc --> UI : hội thoại và lịch sử
+
+User -> UI : nhập tin nhắn, bấm gửi
+UI -> Ctrl : gửi tin nhắn
+Ctrl -> Svc : xử lý tin nhắn
+alt Không phải thành viên hoặc nội dung sai
+  Svc --> UI : báo lỗi
+else Hợp lệ
+  Svc -> MsgDB : lưu tin nhắn
+  Svc -> ConvDB : cập nhật thời điểm, tăng chưa đọc
+  Svc -> Push : gửi thông báo cho đối tác
+  Svc --> UI : tin nhắn đã lưu
+  UI --> User : hiển thị tin nhắn mới
+end
+
+User -> UI : mở lại cuộc hội thoại
+UI -> Ctrl : yêu cầu lịch sử tin nhắn
+Ctrl -> MsgDB : đọc tin nhắn
+Ctrl --> UI : lịch sử tin nhắn
+UI --> User : hiển thị cuộc trò chuyện
+@enduml

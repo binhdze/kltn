@@ -1,0 +1,108 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 10
+skinparam ArrowColor #333333
+skinparam ArrowThickness 1
+skinparam linetype ortho
+skinparam nodesep 18
+skinparam ranksep 30
+skinparam entity {
+  BackgroundColor #FFFFFF
+  BorderColor #333333
+  FontSize 10
+  HeaderBackgroundColor #E8EEF8
+}
+hide circle
+hide empty members
+hide stereotype
+title Hình 4.1. Mô hình dữ liệu VinTravel - Phần 1: Tài khoản, phân quyền và đối tác
+
+entity "users" as users {
+  id <<PK>>
+  public_id <<UQ>>
+  full_name
+  email <<UQ>>
+  phone <<UQ>>
+  password_hash
+  avatar_url
+  role
+  status
+  email_verified_at
+  last_login_at
+  created_at
+}
+
+entity "partners" as partners {
+  id <<PK>>
+  public_id <<UQ>>
+  user_id <<FK>>
+  company_name
+  tax_code <<UQ>>
+  category
+  city
+  representative_name
+  rating
+  total_revenue
+  status
+  approved_by <<FK>>
+}
+
+entity "partner_registrations" as preg {
+  id <<PK>>
+  company_name
+  status
+  reviewed_by <<FK>>
+  created_at
+}
+
+entity "pending_registrations" as pendingreg {
+  id <<PK>>
+  email <<UQ>>
+  otp_code
+  password_hash
+  attempt_count
+  expires_at
+}
+
+entity "refresh_tokens" as rtoken {
+  id <<PK>>
+  user_id <<FK>>
+  token_hash <<UQ>>
+  expires_at
+  revoked_at
+}
+
+entity "login_audits" as lauds {
+  id <<PK>>
+  user_id <<FK>>
+  method
+  success
+  created_at
+}
+
+entity "push_device_tokens" as pushdb {
+  id <<PK>>
+  user_id <<FK>>
+  token
+  platform
+}
+
+entity "audit_logs" as audit {
+  id <<PK>>
+  actor_id <<FK>>
+  action
+  target_type
+  created_at
+}
+
+users ||--o| partners
+users ||--o{ rtoken
+users ||--o{ lauds
+users ||--o{ pushdb
+users ||--o{ preg
+users ||--o{ pendingreg
+users ||--o{ audit
+
+@enduml

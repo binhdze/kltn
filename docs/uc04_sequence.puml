@@ -1,0 +1,49 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequence {
+  ArrowColor #333333
+  ActorBorderColor #333333
+  LifeLineBorderColor #999999
+  ParticipantBackgroundColor white
+  ParticipantBorderColor #333333
+  BoxBackgroundColor white
+  BoxBorderColor #999999
+  FontSize 9
+}
+autonumber
+
+actor "Người dùng" as User
+participant "GD_TroLyAI" as UI
+participant "AiController" as Ctrl
+participant "AiTravelService" as Svc
+database "ServiceRepository" as DB
+participant "Mô hình AI" as AI
+participant "TravelWeatherService" as Weather
+
+User -> UI : nhập câu hỏi du lịch
+UI -> Ctrl : yêu cầu tư vấn (nội dung, lịch sử)
+Ctrl -> Svc : xử lý tư vấn
+alt Câu hỏi về thời tiết
+  Svc -> Weather : tra dự báo theo ngày
+  Weather --> Svc : dự báo
+  Svc --> UI : trả lời thời tiết
+else Câu hỏi tìm hoặc đặt dịch vụ
+  Svc -> DB : tải danh mục dịch vụ đang hoạt động
+  DB --> Svc : danh mục
+  alt Mô hình AI phản hồi
+    Svc -> AI : gửi ngữ cảnh và chỉ dẫn
+    AI --> Svc : câu trả lời, mã gợi ý, bản nháp
+    Svc -> Svc : lọc, kiểm tra bản nháp, giới hạn 5 gợi ý
+  else Lỗi hoặc chưa cấu hình
+    Svc -> Svc : chuyển sang gợi ý nội bộ kèm lý do
+  end
+  Svc --> UI : câu trả lời, thẻ gợi ý, bản nháp
+  UI --> User : hiển thị câu trả lời và thẻ dịch vụ
+end
+opt Người dùng xác nhận
+  User -> UI : xác nhận đặt chỗ
+  UI -> UI : chuyển sang UC05
+end
+@enduml

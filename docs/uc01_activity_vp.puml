@@ -1,0 +1,83 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #3C3C3C
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #3C3C3C
+skinparam ArrowColor #3C3C3C
+skinparam SwimlaneBorderColor #3C3C3C
+skinparam SwimlaneTitleBackgroundColor #F2F2F2
+
+title UC01 – Đăng ký tài khoản bằng OTP
+
+|Khách|
+start
+:Chọn đăng ký bằng OTP;
+:Nhập email và mật khẩu;
+:Gửi yêu cầu đăng ký;
+
+|Hệ thống|
+if (Email đã tồn tại?) then (có)
+  :Thông báo email đã được đăng ký;
+  goto ket_thuc
+endif
+
+if (Có bản ghi chờ cũ đã hết hạn?) then (có)
+  :Xóa bản ghi chờ cũ;
+endif
+
+if (Đã gửi OTP quá 3 lần trong 10 phút?) then (có)
+  :Thông báo yêu cầu OTP quá nhiều lần;
+  goto ket_thuc
+endif
+
+:Sinh OTP 6 chữ số và băm bằng BCrypt;
+if (Có bản ghi chờ hợp lệ?) then (có)
+  :Cập nhật OTP mới và thời hạn;
+else (không)
+  :Tạo bản ghi chờ và băm mật khẩu;
+endif
+:Lưu bản ghi chờ vào cơ sở dữ liệu;
+
+if (Gửi email OTP thành công?) then (không)
+  :Thông báo không gửi được email;
+  goto ket_thuc
+endif
+:Gửi email chứa mã OTP;
+
+|Khách|
+:Nhận email và nhập OTP;
+:Gửi mã OTP để xác nhận;
+
+|Hệ thống|
+if (Đã nhập sai quá 5 lần?) then (có)
+  :Thông báo nhập sai quá nhiều lần;
+  goto ket_thuc
+endif
+
+if (OTP đúng và còn hiệu lực?) then (không)
+  :Tăng số lần nhập sai;
+  :Thông báo OTP sai hoặc hết hạn;
+  goto ket_thuc
+endif
+
+if (Số điện thoại bổ sung đã được dùng?) then (có)
+  :Thông báo số điện thoại đã tồn tại;
+  goto ket_thuc
+endif
+
+:Tạo người dùng mới;
+:Gắn trạng thái hoạt động và thời điểm xác minh email;
+:Xóa bản ghi chờ;
+:Phát access token và refresh token;
+:Ghi nhật ký đăng ký thành công;
+
+|Khách|
+:Thông báo đăng ký thành công;
+
+|Hệ thống|
+label ket_thuc
+stop
+@enduml

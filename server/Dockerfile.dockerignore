@@ -1,0 +1,9 @@
+*
+!server/
+!server/pom.xml
+!server/src/
+!server/src/**
+!public/
+!public/images/
+!public/images/catalog/
+!public/images/catalog/*.webp

@@ -1,0 +1,50 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequence {
+  ArrowColor #333333
+  ActorBorderColor #333333
+  LifeLineBorderColor #999999
+  ParticipantBackgroundColor white
+  ParticipantBorderColor #333333
+  FontSize 9
+}
+autonumber
+
+actor "Đối tác" as Partner
+participant "GD_ViDoiTac" as UI
+participant "PayoutRequestController" as Ctrl
+participant "PayoutRequestService" as Svc
+participant "WalletService" as Wallet
+database "PayoutRequestRepository" as PRDB
+
+Partner -> UI : mở ví
+UI -> Ctrl : yêu cầu thông tin ví
+Ctrl -> Wallet : lấy hoặc tạo ví
+Wallet --> UI : số dư và bút toán
+
+Partner -> UI : nhập số tiền, tài khoản nhận
+UI -> Ctrl : gửi yêu cầu chi trả
+Ctrl -> Svc : xử lý yêu cầu
+alt Số tiền sai hoặc vượt số dư
+  Svc --> UI : thông báo số dư không đủ
+else Hợp lệ
+  Svc -> PRDB : lưu yêu cầu chờ
+  Svc -> Svc : thông báo quản trị viên
+  Svc --> UI : yêu cầu chờ
+end
+
+UI -> Svc : đồng bộ trạng thái yêu cầu
+alt Đã được duyệt
+  Svc -> Wallet : ghi bút toán rút tiền, trừ số dư
+  Svc -> PRDB : cập nhật đã duyệt
+  Svc --> UI : đã duyệt
+else Bị từ chối
+  Svc -> PRDB : cập nhật bị từ chối
+  Svc --> UI : lý do từ chối
+end
+
+Svc -> PRDB : cập nhật đã chi trả
+Svc --> Partner : thông báo đã chi trả
+@enduml

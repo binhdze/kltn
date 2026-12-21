@@ -1,0 +1,53 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam activity {
+  BackgroundColor #87CEEB
+  BorderColor #333333
+  FontSize 10
+  StartColor black
+  EndColor black
+}
+skinparam arrow {
+  Color #333333
+  FontSize 9
+}
+skinparam diamond {
+  BackgroundColor #87CEEB
+  BorderColor #333333
+}
+skinparam swimlane {
+  BorderColor #999999
+  TitleBackgroundColor #E5E5E5
+  BackgroundColor white
+  FontSize 11
+}
+
+|USER / ADMIN|
+start
+:Mở trang đăng nhập;
+:Nhập thư điện tử, mật khẩu;
+:Chọn "Đăng nhập";
+|System|
+if (Thông tin hợp lệ?) then (không)
+  :Báo lỗi tại trường nhập;
+  stop
+endif
+if (Đăng nhập bằng OTP hoặc Google?) then (có)
+  :Xác minh OTP hoặc tài khoản Google;
+endif
+if (Thông tin đúng?) then (không)
+  :Báo lỗi, quay lại nhập;
+  stop
+endif
+if (Tài khoản hoạt động và đủ quyền?) then (không)
+  :Từ chối truy cập;
+  stop
+endif
+:Tạo phiên đăng nhập;
+:Trả thông tin xác thực;
+|USER / ADMIN|
+:Chuyển đến trang phù hợp vai trò;
+stop
+@enduml

@@ -1,0 +1,42 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequence {
+  ArrowColor #333333
+  ActorBorderColor #333333
+  LifeLineBorderColor #999999
+  ParticipantBackgroundColor white
+  ParticipantBorderColor #333333
+  FontSize 9
+}
+autonumber
+
+actor "Quản trị viên" as Admin
+participant "GD_Banner" as UI
+participant "BannerController" as Ctrl
+participant "BannerService" as Svc
+database "BannerRepository" as BDB
+
+Admin -> UI : điền cấu hình banner, tải ảnh
+UI -> Ctrl : gửi cấu hình banner
+Ctrl -> Svc : tạo banner
+alt Dữ liệu sai
+  Svc --> UI : yêu cầu chỉnh sửa
+else Hợp lệ
+  Svc -> BDB : lưu banner
+  Svc --> UI : banner mới
+end
+
+Admin -> UI : sắp xếp thứ tự hoặc đổi trạng thái
+UI -> Ctrl : gửi thay đổi
+Ctrl -> Svc : cập nhật thứ tự hoặc trạng thái
+Svc -> BDB : lưu thay đổi
+Svc --> UI : danh sách cập nhật
+
+UI -> Svc : khách truy cập mở trang chủ
+Svc -> BDB : lấy banner hoạt động, đúng vị trí, còn hạn
+BDB --> Svc : danh sách banner
+Svc --> UI : banner sắp theo thứ tự
+UI --> Admin : hiển thị vòng banner
+@enduml

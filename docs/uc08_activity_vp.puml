@@ -1,0 +1,48 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #3C3C3C
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #3C3C3C
+skinparam ArrowColor #3C3C3C
+skinparam SwimlaneBorderColor #3C3C3C
+skinparam SwimlaneTitleBackgroundColor #F2F2F2
+
+title UC08 – Đánh giá dịch vụ sau khi sử dụng
+
+|Người dùng|
+start
+:Mở đơn đã dùng, bấm viết đánh giá;
+
+|Hệ thống|
+if (Đủ điều kiện đánh giá?) then (không)
+  :Báo lỗi không đủ điều kiện;
+  goto ket_thuc
+endif
+:Trả thông tin dịch vụ và gợi ý đánh giá;
+
+|Người dùng|
+:Chọn điểm, nhập nhận xét, đính kèm ảnh;
+
+|Hệ thống|
+if (Dữ liệu hợp lệ?) then (không)
+  :Báo lỗi, yêu cầu chỉnh sửa;
+  goto ket_thuc
+endif
+if (Đã đánh giá dịch vụ hoặc đơn này?) then (có)
+  :Chỉ cho xem lại đánh giá cũ;
+  goto ket_thuc
+endif
+:Lưu đánh giá;
+:Tính lại điểm trung bình và số lượt;
+:Thông báo đối tác;
+
+|Người dùng|
+:Xem thông báo thành công và điểm mới;
+
+|Hệ thống|
+label ket_thuc
+stop
+@enduml

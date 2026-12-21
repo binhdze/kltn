@@ -1,0 +1,134 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #0A68FF;
+  --color-primary-light: #E8F1FF;
+  --color-primary-dark: #0052CC;
+  --color-secondary: #FF6B35;
+  --color-secondary-light: #FFF0EB;
+  --color-success: #00A79D;
+  --color-warning: #F5A623;
+  --color-error: #FF3B5C;
+  --color-gray-50: #F7F8F9;
+  --color-gray-100: #EEF1F4;
+  --color-gray-200: #D7DCE1;
+  --color-gray-300: #B5BCC5;
+  --color-gray-400: #8D99A8;
+  --color-gray-500: #697386;
+  --color-gray-600: #525C6E;
+  --color-gray-700: #384455;
+  --color-gray-800: #1F2937;
+  --color-gray-900: #111827;
+}
+
+/* Ẩn scrollbar nhưng vẫn scroll được (dùng cho horizontal carousel) */
+@layer utilities {
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Marquee animation for trust strip */
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  .animate-marquee {
+    animation: marquee 35s linear infinite;
+  }
+  .animate-marquee:hover {
+    animation-play-state: paused;
+  }
+
+  /* Shimmer effect for stats card */
+  @keyframes shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(200%); }
+  }
+  .animate-shimmer {
+    animation: shimmer 3s infinite;
+  }
+
+  /* Slow spin for decorative elements */
+  @keyframes spin-slow {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  .animate-spin-slow {
+    animation: spin-slow 20s linear infinite;
+  }
+
+  /* Glow pulse */
+  @keyframes glow-pulse {
+    0%, 100% { box-shadow: 0 0 20px rgba(255, 107, 53, 0.4); }
+    50% { box-shadow: 0 0 40px rgba(255, 107, 53, 0.8); }
+  }
+  .animate-glow-pulse {
+    animation: glow-pulse 2s ease-in-out infinite;
+  }
+
+  /* Gradient text animation */
+  @keyframes gradient-x {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+  .animate-gradient-x {
+    background-size: 200% 200%;
+    animation: gradient-x 4s ease infinite;
+  }
+}
+
+@layer base {
+  * {
+    border-color: #D7DCE1;
+  }
+  body {
+    background-color: #F7F8F9;
+    color: #111827;
+    font-family: 'Be Vietnam Pro', 'Inter', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  ::selection {
+    background-color: rgba(10, 104, 255, 0.2);
+    color: #0052CC;
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #F7F8F9;
+}
+::-webkit-scrollbar-thumb {
+  background: #B5BCC5;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #8D99A8;
+}
+
+/* Hide scrollbar for horizontal scroll */
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+/* Route-level code splitting fallback */
+.route-loading {
+  min-height: 45vh;
+  display: grid;
+  place-items: center;
+  color: #1746c6;
+  font-size: 1rem;
+  font-weight: 700;
+  background: #f6f8fc;
+}

@@ -1,0 +1,58 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #3C3C3C
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #3C3C3C
+skinparam ArrowColor #3C3C3C
+skinparam SwimlaneBorderColor #3C3C3C
+skinparam SwimlaneTitleBackgroundColor #F2F2F2
+
+title UC04 – Tư vấn hành trình bằng trợ lý AI
+
+|Người dùng|
+start
+:Nhập câu hỏi bằng ngôn ngữ tự nhiên;
+:Gửi nội dung và lịch sử hội thoại;
+
+|Hệ thống|
+if (Nội dung hợp lệ?) then (không)
+  :Báo lỗi, yêu cầu rút gọn;
+  goto ket_thuc
+endif
+:Chuẩn hóa câu hỏi;
+if (Là câu hỏi thời tiết?) then (có)
+  :Tra dự báo thời tiết;
+  :Trả lời bằng văn bản;
+  goto ket_thuc
+endif
+:Tải danh mục dịch vụ đang hoạt động;
+:Dựng ngữ cảnh hội thoại và danh mục rút gọn;
+if (Mô hình AI phản hồi?) then (không)
+  :Thử lại tối đa 3 lần, dùng mô hình dự phòng;
+  :Chuyển sang gợi ý nội bộ kèm lý do;
+else (có)
+  :Nhận câu trả lời, mã gợi ý, bản nháp;
+endif
+:Lọc mã dịch vụ theo danh mục, loại, điểm đến, ngân sách;
+if (Bản nháp hợp lệ?) then (không)
+  :Bỏ bản nháp, hỏi lại thông tin còn thiếu;
+else (có)
+  :Đánh dấu bản nháp cần xác nhận;
+endif
+:Trả câu trả lời, tối đa 5 thẻ gợi ý, câu hỏi gợi mở;
+
+|Người dùng|
+:Xem câu trả lời và thẻ dịch vụ;
+if (Xác nhận đặt chỗ?) then (có)
+  :Chuyển sang UC05 kiểm tra tồn và giá;
+else (không)
+  :Chỉnh sửa nhu cầu và hỏi lại;
+endif
+
+|Hệ thống|
+label ket_thuc
+stop
+@enduml

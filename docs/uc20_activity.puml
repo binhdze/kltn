@@ -1,0 +1,60 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam activity {
+  BackgroundColor #87CEEB
+  BorderColor #333333
+  FontSize 10
+  StartColor black
+  EndColor black
+}
+skinparam arrow {
+  Color #333333
+  FontSize 9
+}
+skinparam diamond {
+  BackgroundColor #87CEEB
+  BorderColor #333333
+}
+skinparam swimlane {
+  BorderColor #999999
+  TitleBackgroundColor #E5E5E5
+  BackgroundColor white
+  FontSize 11
+}
+
+|Quản trị viên|
+start
+:Mở danh sách đơn, áp bộ lọc;
+:Xem chi tiết đơn và lịch sử thanh toán;
+:Mở giao dịch chờ đối soát;
+:Xem ảnh minh chứng và đối chiếu;
+|System|
+if (Có quyền quản trị?) then (không)
+  :Thông báo không có quyền;
+  stop
+endif
+|Quản trị viên|
+if (Minh chứng khớp?) then (không)
+  :Từ chối kèm lý do;
+  |System|
+  :Cập nhật giao dịch thất bại, ghi nhật ký;
+  :Thông báo người dùng nộp lại;
+  stop
+endif
+:Xác nhận đã thanh toán;
+|System|
+if (Giao dịch còn chờ?) then (không)
+  :Thông báo không thể xác nhận lại;
+  stop
+endif
+:Cập nhật giao dịch thành công;
+:Đánh dấu đơn đã thanh toán;
+:Ghi nhật ký kèm mã quản trị;
+:Tăng lượt dùng mã giảm giá nếu có;
+:Thông báo người dùng và đối tác;
+|Quản trị viên|
+:Xem danh sách đã cập nhật;
+stop
+@enduml

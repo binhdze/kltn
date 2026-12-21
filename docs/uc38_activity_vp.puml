@@ -1,0 +1,38 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #3C3C3C
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #3C3C3C
+skinparam ArrowColor #3C3C3C
+skinparam SwimlaneBorderColor #3C3C3C
+skinparam SwimlaneTitleBackgroundColor #F2F2F2
+
+title UC38 – Check-in đơn đặt chỗ bằng mã QR
+
+|Đối tác|
+start
+:Quét mã QR hoặc nhập mã thủ công;
+
+|Hệ thống|
+if (Chữ ký đúng, chưa hết hạn, chưa dùng?) then (không)
+  :Thông báo mã không hợp lệ;
+  goto ket_thuc
+endif
+if (Đơn thuộc dịch vụ và còn hiệu lực?) then (không)
+  :Từ chối check-in;
+  goto ket_thuc
+endif
+:Đánh dấu token đã dùng;
+:Ghi nhận check-in kèm thời điểm và đối tác;
+:Trả thông tin khách;
+
+|Đối tác|
+:Thông báo check-in thành công;
+
+|Hệ thống|
+label ket_thuc
+stop
+@enduml

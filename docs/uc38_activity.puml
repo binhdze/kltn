@@ -1,0 +1,45 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam activity {
+  BackgroundColor #87CEEB
+  BorderColor #333333
+  FontSize 10
+  StartColor black
+  EndColor black
+}
+skinparam arrow {
+  Color #333333
+  FontSize 9
+}
+skinparam diamond {
+  BackgroundColor #87CEEB
+  BorderColor #333333
+}
+skinparam swimlane {
+  BorderColor #999999
+  TitleBackgroundColor #E5E5E5
+  BackgroundColor white
+  FontSize 11
+}
+
+|Đối tác|
+start
+:Quét mã QR hoặc nhập mã thủ công;
+|System|
+if (Chữ ký đúng, chưa hết hạn, chưa dùng?) then (không)
+  :Thông báo mã không hợp lệ;
+  stop
+endif
+if (Đơn thuộc dịch vụ và còn hiệu lực?) then (không)
+  :Từ chối check-in;
+  stop
+endif
+:Đánh dấu token đã dùng;
+:Ghi nhận check-in kèm thời điểm và đối tác;
+:Trả thông tin khách;
+|Đối tác|
+:Thông báo check-in thành công;
+stop
+@enduml

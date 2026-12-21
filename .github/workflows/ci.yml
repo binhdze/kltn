@@ -1,0 +1,134 @@
+name: VinTravel CI
+
+on:
+  push:
+    branches: [main, Dat]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - run: mvn --batch-mode test
+        working-directory: server
+
+  mobile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci
+        working-directory: mobile
+      - run: npx expo export --platform web --output-dir dist-ci
+        working-directory: mobile
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: vintravel
+          TZ: Asia/Ho_Chi_Minh
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -uroot -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install web dependencies and Chromium
+        run: |
+          npm ci
+          npm ci --prefix mobile
+          npx playwright install --with-deps chromium
+      - name: Initialize test database
+        run: mysql -h127.0.0.1 -uroot -proot < server/db/schema.sql
+      - name: Start backend
+        working-directory: server
+        env:
+          DB_URL: jdbc:mysql://127.0.0.1:3306/vintravel?useSSL=false&serverTimezone=Asia/Ho_Chi_Minh&allowPublicKeyRetrieval=true&characterEncoding=utf8&useUnicode=true
+          DB_USERNAME: root
+          DB_PASSWORD: root
+          JWT_ACCESS_SECRET: ci-access-secret-at-least-32-characters-long
+          JWT_REFRESH_SECRET: ci-refresh-secret-at-least-32-characters-long
+          CLOUDINARY_ENABLED: 'false'
+          RATE_LIMIT_ENABLED: 'true'
+        run: nohup mvn spring-boot:run > ../backend-ci.log 2>&1 &
+      - name: Start frontend
+        env:
+          VITE_API_URL: http://localhost:4000/api
+        run: nohup npm run dev -- --host 0.0.0.0 > frontend-ci.log 2>&1 &
+      - name: Start mobile web preview
+        working-directory: mobile
+        env:
+          EXPO_PUBLIC_API_URL: http://localhost:4000/api
+          EXPO_PUBLIC_WEB_URL: http://localhost:5173
+        run: nohup npx expo start --web --port 8082 > ../mobile-ci.log 2>&1 &
+      - name: Wait for applications
+        run: |
+          for i in {1..60}; do curl -fsS http://localhost:4000/api/health && break || sleep 2; done
+          curl -fsS http://localhost:4000/api/health
+          for i in {1..30}; do curl -fsS http://localhost:5173 && break || sleep 2; done
+          curl -fsS http://localhost:5173 > /dev/null
+          for i in {1..60}; do curl -fsS http://localhost:8082 && break || sleep 2; done
+          curl -fsS http://localhost:8082 > /dev/null
+      - name: Seed browser test fixtures
+        run: mysql -h127.0.0.1 -uroot -proot --default-character-set=utf8mb4 vintravel < tests/e2e/fixtures/catalog.sql
+      - name: Run browser flows
+        env:
+          E2E_BASE_URL: http://localhost:5173
+          E2E_API_URL: http://localhost:4000/api
+          MOBILE_E2E_BASE_URL: http://localhost:8082
+        run: npm run test:e2e
+      - name: Upload diagnostics on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-diagnostics
+          path: |
+            backend-ci.log
+            frontend-ci.log
+            mobile-ci.log
+            playwright-report
+            test-results
+          if-no-files-found: ignore

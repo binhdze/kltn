@@ -1,0 +1,47 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequence {
+  ArrowColor #333333
+  ActorBorderColor #333333
+  LifeLineBorderColor #999999
+  ParticipantBackgroundColor white
+  ParticipantBorderColor #333333
+  BoxBackgroundColor white
+  BoxBorderColor #999999
+  FontSize 9
+}
+autonumber
+
+actor "Người dùng" as User
+participant "GD_DonHang" as UI
+participant "OrderController" as OC
+participant "OrderService" as OS
+participant "RefundService" as RS
+database "OrderRepository" as OrderDB
+database "RefundRequestRepository" as RefundDB
+
+User -> UI : chọn đơn, nhập lý do hủy
+UI -> OC : yêu cầu hủy đơn
+OC -> OS : xử lý hủy
+alt Không phải chủ đơn hoặc đã hủy
+  OS --> UI : báo lỗi
+else Hợp lệ
+  OS -> OrderDB : đặt đã hủy, lưu lý do và thời điểm
+  OS --> UI : đơn đã hủy
+  UI --> User : hiển thị đơn đã hủy
+end
+
+opt Đơn đã thanh toán
+  User -> UI : yêu cầu hoàn tiền, nhập số tiền
+  UI -> RS : tạo yêu cầu hoàn tiền
+  alt Đủ điều kiện
+    RS -> RefundDB : lưu phiếu chờ
+    RS --> UI : phiếu chờ duyệt
+    UI --> User : hiển thị trạng thái phiếu
+  else Không đủ điều kiện
+    RS --> UI : báo lỗi, yêu cầu nhập lại
+  end
+end
+@enduml

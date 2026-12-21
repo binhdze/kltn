@@ -1,0 +1,50 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequence {
+  ArrowColor #333333
+  ActorBorderColor #333333
+  LifeLineBorderColor #999999
+  ParticipantBackgroundColor white
+  ParticipantBorderColor #333333
+  FontSize 9
+}
+autonumber
+
+actor "Quản trị viên" as Admin
+participant "GD_Voucher" as UI
+participant "VoucherController" as Ctrl
+participant "VoucherService" as Svc
+database "VoucherRepository" as VDB
+
+Admin -> UI : nhập cấu hình mã, bấm lưu
+UI -> Ctrl : gửi cấu hình mã
+Ctrl -> Svc : tạo mã
+Svc -> VDB : kiểm tra mã đã tồn tại
+alt Trùng hoặc cấu hình sai
+  Svc --> UI : yêu cầu chỉnh sửa
+else Hợp lệ
+  Svc -> VDB : lưu mã, lượt dùng bằng 0
+  Svc --> UI : mã mới
+end
+
+Admin -> UI : chỉnh sửa hoặc ngưng mã
+UI -> Ctrl : gửi thay đổi
+Ctrl -> Svc : cập nhật mã
+Svc -> VDB : lưu thay đổi
+Svc --> UI : kết quả
+
+UI -> Svc : người dùng áp mã khi xem giá hoặc đặt hàng
+Svc -> VDB : kiểm tra điều kiện, thời hạn, lượt dùng
+alt Không hợp lệ
+  Svc --> UI : thông báo mã không hợp lệ
+else Hợp lệ
+  Svc --> UI : số tiền giảm
+end
+
+opt Đơn được xác nhận thanh toán
+  Svc -> VDB : khóa mã, tăng lượt dùng
+  Svc -> VDB : lưu lịch sử sử dụng
+end
+@enduml

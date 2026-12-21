@@ -1,0 +1,55 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequence {
+  ArrowColor #333333
+  ActorBorderColor #333333
+  LifeLineBorderColor #999999
+  ParticipantBackgroundColor white
+  ParticipantBorderColor #333333
+  BoxBackgroundColor white
+  BoxBorderColor #999999
+  FontSize 9
+}
+autonumber
+
+actor "Người dùng" as User
+participant "GD_ChiTietDichVu" as UI
+participant "FavoriteController" as Ctrl
+participant "FavoriteService" as Svc
+database "ServiceRepository" as ServiceDB
+database "FavoriteRepository" as FavDB
+
+User -> UI : bấm biểu tượng yêu thích
+alt Thêm vào yêu thích
+  UI -> Ctrl : yêu cầu thêm yêu thích
+else Bỏ yêu thích
+  UI -> Ctrl : yêu cầu gỡ yêu thích
+end
+Ctrl -> Svc : xử lý yêu thích
+Svc -> ServiceDB : tìm dịch vụ
+alt Không tìm thấy hoặc không hoạt động
+  Svc --> UI : báo dịch vụ không khả dụng
+else Tồn tại
+  alt Thêm
+    Svc -> FavDB : kiểm tra bản ghi
+    opt Chưa có
+      Svc -> FavDB : lưu yêu thích
+    end
+  else Gỡ
+    Svc -> FavDB : xóa yêu thích nếu có
+  end
+  Svc --> UI : trạng thái đã lưu hoặc chưa lưu
+  UI --> User : đổi màu biểu tượng
+end
+
+opt Xem danh sách yêu thích
+  User -> UI : mở trang yêu thích
+  UI -> Ctrl : yêu cầu danh sách
+  Ctrl -> Svc : lấy danh sách của người dùng
+  Svc -> FavDB : đọc danh sách yêu thích
+  Svc --> UI : danh sách dịch vụ
+  UI --> User : hiển thị danh sách
+end
+@enduml

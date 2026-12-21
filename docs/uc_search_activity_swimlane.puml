@@ -1,0 +1,63 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam activity {
+  BackgroundColor #87CEEB
+  BorderColor #333333
+  FontSize 10
+  StartColor black
+  EndColor black
+}
+skinparam arrow {
+  Color #333333
+  FontSize 9
+}
+skinparam diamond {
+  BackgroundColor #87CEEB
+  BorderColor #333333
+}
+skinparam swimlane {
+  BorderColor #999999
+  TitleBackgroundColor #E5E5E5
+  BackgroundColor white
+  FontSize 11
+}
+
+|Khách truy cập|
+start
+:Chọn mục tìm kiếm dịch vụ;
+:Nhập từ khóa, chọn loại
+và điểm đến;
+
+|Hệ thống VinTravel|
+:Tìm dịch vụ active theo
+điều kiện và phân trang;
+if (Có dịch vụ
+phù hợp?) then (có)
+  |Khách truy cập|
+  :Chọn dịch vụ để xem chi tiết;
+  |Hệ thống VinTravel|
+  :Kiểm tra dịch vụ tồn tại
+  và đang active;
+  if (Dịch vụ hợp lệ?) then (có)
+    :Trả về ảnh, giá, mô tả
+    và thông tin liên quan;
+    |Khách truy cập|
+    :Xem chi tiết dịch vụ;
+    :Chọn xem thông tin
+    nhà cung cấp;
+    |Hệ thống VinTravel|
+    :Trả về thông tin nhà cung cấp
+    và danh sách dịch vụ;
+  else (không)
+    :Thông báo không tìm thấy
+    dịch vụ;
+  endif
+else (không)
+  :Hiển thị danh sách rỗng;
+endif
+
+|Khách truy cập|
+stop
+@enduml

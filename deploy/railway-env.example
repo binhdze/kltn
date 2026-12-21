@@ -1,0 +1,41 @@
+# Railway deployment variables for VinTravel backend
+# Tạo service backend từ server/Dockerfile rồi copy các biến dưới vào Variables.
+# Thay các giá trị có dấu <...> bằng giá trị thật. Không commit file .env thật.
+
+PORT=4000
+SPRING_PROFILES_ACTIVE=
+
+# Railway MySQL plugin tự tạo các biến này. Nếu dùng service MySQL riêng,Railway
+# thường inject DB_URL/DB_USERNAME/DB_PASSWORD có sẵn. Giữ dòng dưới làm fallback.
+DB_URL=${{MySQL.DATABASE_URL}}
+DB_USERNAME=${{MySQL.MYSQL_USER}}
+DB_PASSWORD=${{MySQL.MYSQL_PASSWORD}}
+
+# Tạo 2 chuỗi ngẫu nhiên >= 32 ký tự (không dùng CHANGE_ME).
+JWT_ACCESS_SECRET=<random-at-least-32-characters>
+JWT_REFRESH_SECRET=<another-random-at-least-32-characters>
+
+# Sau khi frontend deploy xong, điền domain thật của nó vào đây.
+# Không được giữ localhost nếu chạy profile prod.
+CORS_ALLOWED_ORIGINS=https://<frontend-service>.up.railway.app
+
+# Để demo/public không cần SMTP, có thể giữ BOOKING_CONFIRMATION_EMAIL_ENABLED=false
+BOOKING_CONFIRMATION_EMAIL_ENABLED=false
+
+# Khuyến nghị dùng Cloudinary free để ảnh không bị mất khi backend restart.
+CLOUDINARY_ENABLED=true
+CLOUDINARY_CLOUD_NAME=<cloud-name>
+CLOUDINARY_API_KEY=<api-key>
+CLOUDINARY_API_SECRET=<api-secret>
+STORAGE_TYPE=cloudinary
+
+# AI (free tier) — chỉ backend, tuyệt đối không để tiền tố VITE_ / EXPO_PUBLIC_.
+GEMINI_API_KEY=<gemini-api-key>
+GEMINI_WEB_SEARCH_ENABLED=false
+
+# Cổng thanh toán: để sandbox/test hoặc mock khi demo.
+PAYMENTS_MOCK_ENABLED=true
+PAYMENT_DEMO_MODE=true
+
+# Không bật profile prod ở Railway free nếu chưa có SMTP/S3 thật,
+# vì ProductionConfigurationValidator sẽ chặn khởi động.

@@ -1,0 +1,54 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam activity {
+  BackgroundColor #87CEEB
+  BorderColor #333333
+  FontSize 10
+  StartColor black
+  EndColor black
+}
+skinparam arrow {
+  Color #333333
+  FontSize 9
+}
+skinparam diamond {
+  BackgroundColor #87CEEB
+  BorderColor #333333
+}
+skinparam swimlane {
+  BorderColor #999999
+  TitleBackgroundColor #E5E5E5
+  BackgroundColor white
+  FontSize 11
+}
+
+|Quản trị viên|
+start
+:Mở trang mã giảm giá, tạo hoặc chọn mã;
+:Nhập mã, giá trị, điều kiện, thời hạn, lượt dùng;
+|System|
+if (Cấu hình hợp lệ và mã chưa trùng?) then (không)
+  :Yêu cầu chỉnh sửa;
+  stop
+endif
+:Lưu mã với lượt dùng bằng 0;
+:Trả kết quả;
+|Quản trị viên|
+:Xem danh sách, chỉnh sửa hoặc ngưng mã;
+|System|
+:Khi người dùng áp mã, kiểm tra điều kiện;
+if (Mã hợp lệ và còn lượt?) then (không)
+  :Thông báo mã không hợp lệ;
+  stop
+endif
+:Tính số tiền giảm, giới hạn mức tối đa;
+if (Đơn được xác nhận thanh toán?) then (có)
+  :Khóa mã, tăng lượt dùng;
+  :Lưu lịch sử sử dụng kèm người dùng và đơn;
+endif
+|Quản trị viên|
+:Xem lại lượt dùng và doanh số;
+stop
+@enduml

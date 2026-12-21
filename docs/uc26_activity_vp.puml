@@ -1,0 +1,42 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #3C3C3C
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #3C3C3C
+skinparam ArrowColor #3C3C3C
+skinparam SwimlaneBorderColor #3C3C3C
+skinparam SwimlaneTitleBackgroundColor #F2F2F2
+
+title UC26 – Quản lý loại phòng khách sạn
+
+|Đối tác|
+start
+:Chọn khách sạn, thêm hoặc chọn loại phòng;
+:Nhập tên, sức chứa, giá, tiện ích, ảnh;
+
+|Hệ thống|
+if (Là chủ sở hữu và dữ liệu hợp lệ?) then (không)
+  :Báo lỗi, yêu cầu nhập lại;
+  goto ket_thuc
+endif
+:Lưu hoặc cập nhật loại phòng;
+:Áp sức chứa mới cho các đêm không ghi đè;
+:Trả kết quả;
+
+|Đối tác|
+:Xem danh sách loại phòng;
+:Nếu cần, ngưng hoặc xóa phòng;
+
+|Hệ thống|
+if (Có đơn còn hiệu lực?) then (có)
+  :Thông báo không thể xóa, đề nghị ngưng;
+  goto ket_thuc
+endif
+:Ngưng hiển thị hoặc xóa;
+
+label ket_thuc
+stop
+@enduml

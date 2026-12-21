@@ -1,0 +1,43 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequence {
+  ArrowColor #333333
+  ActorBorderColor #333333
+  LifeLineBorderColor #999999
+  ParticipantBackgroundColor white
+  ParticipantBorderColor #333333
+  FontSize 9
+}
+autonumber
+
+actor "Đối tác" as Partner
+participant "GD_LichPhong" as UI
+participant "RoomCalendarController" as Ctrl
+participant "RoomCalendarService" as Svc
+database "RoomCalendarRepository" as CalDB
+database "HotelRoomRepository" as RoomDB
+database "OrderRepository" as OrderDB
+
+Partner -> UI : mở lịch, chọn khoảng
+UI -> Ctrl : yêu cầu lịch phòng
+Ctrl -> Svc : lấy lịch theo khoảng
+Svc -> RoomDB : kiểm tra quyền sở hữu
+Svc -> CalDB : đọc cấu hình từng ngày
+Svc -> OrderDB : đếm số đã đặt từng ngày
+Svc --> UI : lịch kèm giá, sức chứa, còn lại
+
+Partner -> UI : chỉnh sửa giá hoặc sức chứa
+UI -> Ctrl : gửi cấu hình mới
+Ctrl -> Svc : cập nhật từng đêm
+Svc -> OrderDB : kiểm tra số đã đặt
+alt Dữ liệu sai hoặc sức chứa dưới mức đã bán
+  Svc --> UI : yêu cầu chỉnh sửa
+else Hợp lệ
+  loop mỗi ngày
+    Svc -> CalDB : lưu giá và sức chứa
+  end
+  Svc --> UI : lịch cập nhật
+end
+@enduml

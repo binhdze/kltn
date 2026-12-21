@@ -1,0 +1,138 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 10
+skinparam ArrowColor #333333
+skinparam ArrowThickness 1
+skinparam linetype ortho
+skinparam nodesep 18
+skinparam ranksep 30
+skinparam entity {
+  BackgroundColor #FFFFFF
+  BorderColor #333333
+  FontSize 10
+  HeaderBackgroundColor #E8EEF8
+}
+hide circle
+hide empty members
+hide stereotype
+title Hình 4.3. Mô hình dữ liệu VinTravel - Phần 3: Tương tác, ví đối tác và lịch trình
+
+entity "reviews" as reviews {
+  id <<PK>>
+  service_id <<FK>>
+  user_id <<FK>>
+  order_id <<FK>>
+  rating
+  comment
+  partner_reply_text
+}
+
+entity "favorites" as fav {
+  id <<PK>>
+  user_id <<FK>>
+  service_id <<FK>>
+}
+
+entity "conversations" as conv {
+  id <<PK>>
+  user_id <<FK>>
+  partner_id <<FK>>
+  booking_id <<FK>>
+  last_message_at
+}
+
+entity "chat_messages" as chatmsg {
+  id <<PK>>
+  conversation_id <<FK>>
+  sender_id <<FK>>
+  sender_role
+  body
+}
+
+entity "support_tickets" as tickets {
+  id <<PK>>
+  sender_id <<FK>>
+  sender_type
+  priority
+  status
+}
+
+entity "support_messages" as ticketmsg {
+  id <<PK>>
+  ticket_id <<FK>>
+  sender_id <<FK>>
+  body
+}
+
+entity "notifications" as notif {
+  id <<PK>>
+  recipient_id <<FK>>
+  recipient_role
+  type
+  is_read
+}
+
+entity "partner_wallets" as wallets {
+  id <<PK>>
+  partner_id <<FK>>
+  balance
+}
+
+entity "partner_wallet_transactions" as wallettxn {
+  id <<PK>>
+  wallet_id <<FK>>
+  order_id <<FK>>
+  payout_id <<FK>>
+  type
+  amount
+}
+
+entity "payout_requests" as payouts {
+  id <<PK>>
+  partner_id <<FK>>
+  amount
+  status
+  processed_by <<FK>>
+}
+
+entity "leads" as leads {
+  id <<PK>>
+  partner_id <<FK>>
+  name
+  source
+  status
+}
+
+entity "trip_plans" as trips {
+  id <<PK>>
+  user_id <<FK>>
+  title
+}
+
+entity "trip_plan_stops" as stops {
+  plan_id <<PK>><<FK>>
+  stop_order <<PK>>
+  day_number
+  title
+  order_public_id <<FK>>
+}
+
+entity "travel_guides" as guides {
+  id <<PK>>
+  category_id <<FK>>
+  author_id <<FK>>
+  title
+  status
+}
+
+conv ||--o{ chatmsg
+tickets ||--o{ ticketmsg
+wallets ||--o{ wallettxn
+payouts ||--o{ wallettxn
+trips ||--o{ stops
+reviews ||--o{ fav
+guides ||--o{ notif
+
+@enduml

@@ -1,0 +1,39 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #3C3C3C
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #3C3C3C
+skinparam ArrowColor #3C3C3C
+skinparam SwimlaneBorderColor #3C3C3C
+skinparam SwimlaneTitleBackgroundColor #F2F2F2
+
+title UC36 – Cập nhật giá và sức chứa theo từng đêm
+
+|Đối tác|
+start
+:Mở lịch phòng, chọn khoảng thời gian;
+:Xem giá và sức chứa hiện tại;
+:Chỉnh sửa giá hoặc sức chứa từng đêm, bấm lưu;
+
+|Hệ thống|
+if (Là chủ sở hữu và dữ liệu hợp lệ?) then (không)
+  :Báo lỗi, yêu cầu chỉnh sửa;
+  goto ket_thuc
+endif
+if (Sức chứa mới nhỏ hơn số đã đặt?) then (có)
+  :Thông báo không thể giảm dưới mức đã bán;
+  goto ket_thuc
+endif
+:Lưu bản ghi ghi đè theo từng ngày;
+:Trả lịch đã cập nhật;
+
+|Đối tác|
+:Xem lịch với giá và tồn mới;
+
+|Hệ thống|
+label ket_thuc
+stop
+@enduml

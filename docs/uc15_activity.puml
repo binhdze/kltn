@@ -1,0 +1,59 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam activity {
+  BackgroundColor #87CEEB
+  BorderColor #333333
+  FontSize 10
+  StartColor black
+  EndColor black
+}
+skinparam arrow {
+  Color #333333
+  FontSize 9
+}
+skinparam diamond {
+  BackgroundColor #87CEEB
+  BorderColor #333333
+}
+skinparam swimlane {
+  BorderColor #999999
+  TitleBackgroundColor #E5E5E5
+  BackgroundColor white
+  FontSize 11
+}
+
+|Đối tác|
+start
+:Mở trang ví, xem số dư và giao dịch;
+:Nhập số tiền, tài khoản nhận, gửi yêu cầu;
+|System|
+if (Số tiền hợp lệ và không vượt số dư?) then (không)
+  :Thông báo số dư không đủ;
+  stop
+endif
+:Tạo yêu cầu chi trả trạng thái chờ;
+:Thông báo quản trị viên;
+|Đối tác|
+:Xem yêu cầu đang chờ xử lý;
+|System|
+if (Quản trị viên duyệt?) then (không)
+  :Chuyển sang bị từ chối, giữ số dư;
+  :Thông báo lý do cho đối tác;
+  stop
+endif
+if (Yêu cầu còn chờ và số dư đủ?) then (không)
+  :Yêu cầu làm mới danh sách;
+  stop
+endif
+:Ghi bút toán rút tiền, trừ số dư;
+:Cập nhật trạng thái đã duyệt;
+:Thông báo đối tác;
+if (Quản trị viên đã chuyển tiền?) then (có)
+  :Cập nhật trạng thái đã chi trả;
+endif
+|Đối tác|
+:Xem trạng thái đã chi trả và số dư mới;
+stop
+@enduml

@@ -1,0 +1,54 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam activity {
+  BackgroundColor #87CEEB
+  BorderColor #333333
+  FontSize 10
+  StartColor black
+  EndColor black
+}
+skinparam arrow {
+  Color #333333
+  FontSize 9
+}
+skinparam diamond {
+  BackgroundColor #87CEEB
+  BorderColor #333333
+}
+skinparam swimlane {
+  BorderColor #999999
+  TitleBackgroundColor #E5E5E5
+  BackgroundColor white
+  FontSize 11
+}
+
+|Quản trị viên|
+start
+:Mở trang quản lý banner;
+:Nhập tiêu đề, ảnh, liên kết, vị trí, thứ tự, thời hạn;
+|System|
+if (Dữ liệu hợp lệ?) then (không)
+  :Yêu cầu chỉnh sửa;
+  stop
+endif
+:Lưu banner;
+:Trả kết quả;
+|Quản trị viên|
+:Sắp xếp thứ tự, bật hoặc tắt banner;
+|System|
+if (Cập nhật hợp lệ?) then (không)
+  :Báo lỗi, tải lại danh sách;
+  stop
+endif
+:Cập nhật thứ tự hoặc trạng thái;
+|Khách truy cập|
+:Mở trang chủ;
+|System|
+:Trả banner hoạt động, đúng vị trí, còn hạn;
+:Sắp theo thứ tự hiển thị;
+|Khách truy cập|
+:Xem vòng banner, bấm liên kết đích;
+stop
+@enduml

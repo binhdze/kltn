@@ -1,0 +1,59 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam activity {
+  BackgroundColor #87CEEB
+  BorderColor #333333
+  FontSize 10
+  StartColor black
+  EndColor black
+}
+skinparam arrow {
+  Color #333333
+  FontSize 9
+}
+skinparam diamond {
+  BackgroundColor #87CEEB
+  BorderColor #333333
+}
+skinparam swimlane {
+  BorderColor #999999
+  TitleBackgroundColor #E5E5E5
+  BackgroundColor white
+  FontSize 11
+}
+
+|Người dùng|
+start
+:Chọn phòng, ngày, số phòng, số khách;
+|System|
+if (Thông tin hợp lệ?) then (không)
+  :Báo lỗi, yêu cầu nhập lại;
+  stop
+endif
+:Tính lịch trống và giá từng đêm;
+:Trả lịch trống;
+|Người dùng|
+:Xem lịch, bấm tiếp tục;
+|System|
+:Tính lại giá, áp mã giảm giá;
+:Trả tạm tính và tổng tiền;
+|Người dùng|
+:Nhập thông tin khách, đặt phòng;
+|System|
+if (Đã đăng nhập và còn phòng?) then (không)
+  :Từ chối, báo lỗi;
+  stop
+endif
+:Tính lại tạm tính, so khớp tổng tiền;
+if (Tổng tiền khớp?) then (không)
+  :Yêu cầu xem lại giá;
+  stop
+endif
+:Tạo đơn chờ thanh toán;
+:Thông báo đối tác và quản trị viên;
+|Người dùng|
+:Chuyển sang thanh toán;
+stop
+@enduml

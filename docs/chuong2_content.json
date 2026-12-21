@@ -1,0 +1,186 @@
+{
+  "title": "CHƯƠNG 2: CƠ SỞ LÝ THUYẾT",
+  "intro": "Chương này trình bày các công nghệ được sử dụng khi xây dựng VinTravel. Dự án gồm ba phần chính gồm giao diện web, ứng dụng di động và máy chủ, nên nội dung được tổ chức theo từng nhóm công nghệ có mặt trong source code. Các đặc điểm, ưu điểm, nhược điểm và công dụng được mô tả ở mức đủ dùng để làm rõ lý do lựa chọn, sau đó liên hệ trực tiếp với cách công nghệ đó được áp dụng trong đề tài.",
+  "sections": [
+    {
+      "heading": "2.1. React JS",
+      "bullets": [
+        {"label": "Đặc trưng chính:", "text": "React JS là thư viện JavaScript do Meta (trước đây là Facebook) phát triển, dùng để xây dựng giao diện người dùng. Thư viện này cho phép tạo các thành phần giao diện có thể tái sử dụng và quản lý trạng thái hiệu quả. React sử dụng cơ chế Virtual DOM, Component-based, JSX, State và Props, One-way Data Binding cùng luồng dữ liệu một chiều để cập nhật giao diện tối ưu. Dự án dùng React 19.2.8 cho web và React 19.3.0 cho di động."},
+        {"label": "Ưu điểm:", "text": "Hiệu suất tốt nhờ Virtual DOM, tái sử dụng component, cộng đồng và tài liệu phong phú, cú pháp dễ học, linh hoạt khi kết hợp với nhiều thư viện khác và hỗ trợ tốt cho phát triển ứng dụng di động thông qua React Native."},
+        {"label": "Nhược điểm:", "text": "Cần học thêm nhiều công cụ phụ trợ như bundler, router và thư viện quản lý trạng thái. Với ứng dụng chỉ render phía client, khả năng tối ưu SEO cần được xử lý thêm. Trạng thái phức tạp dễ trở nên khó kiểm soát nếu không tổ chức tốt."},
+        {"label": "Công dụng:", "text": "Xây dựng ứng dụng web động, trang đơn trang, giao diện quản lý phức tạp và ứng dụng di động. Component có thể được dùng lại ở nhiều màn hình nên giảm trùng mã khi hệ thống có nhiều vai trò người dùng."},
+        {"label": "Ứng dụng trong đề tài:", "text": "React được dùng để xây dựng toàn bộ giao diện web trong thư mục src, gồm khu công khai, khu người dùng, khu đối tác và khu quản trị. Các tuyến được tải theo từng phần bằng lazy loading trong src/routes/index.jsx, giúp người dùng chỉ nạp mã của trang đang mở."}
+      ]
+    },
+    {
+      "heading": "2.2. Node.js và npm",
+      "bullets": [
+        {"label": "Tổng quan:", "text": "Node.js là môi trường thời gian chạy JavaScript mã nguồn mở, hoạt động theo mô hình hướng sự kiện và không chặn I/O. npm là trình quản lý gói đi kèm, dùng để cài đặt và khóa phiên bản thư viện. Trong dự án, Node.js 22 được dùng trong Dockerfile và CI, còn npm quản lý phụ thuộc của web lẫn mobile."},
+        {"label": "Ưu điểm:", "text": "Dùng chung JavaScript cho nhiều công cụ phát triển, cộng đồng lớn, cài đặt gói nhanh và hỗ trợ tốt các tác vụ I/O như chạy dev server, build giao diện và kiểm thử trình duyệt."},
+        {"label": "Nhược điểm:", "text": "Mô hình đơn luồng không phù hợp với tác vụ nặng về CPU. Việc phụ thuộc nhiều gói bên ngoài đòi hỏi khóa phiên bản cẩn thận để tránh thay đổi ngoài mong đợi."},
+        {"label": "Công dụng:", "text": "Chạy các công cụ phát triển như Vite, Playwright và Expo, đóng gói ứng dụng phía client và hỗ trợ kiểm thử tự động."},
+        {"label": "Ứng dụng trong đề tài:", "text": "Node.js không được dùng làm máy chủ API. Máy chủ API của VinTravel là Spring Boot. Node.js chỉ đảm nhiệm việc cài gói, chạy Vite, chạy Expo, build bản web và thực hiện kiểm thử end-to-end."}
+      ]
+    },
+    {
+      "heading": "2.3. Vite",
+      "bullets": [
+        {"label": "Tổng quan:", "text": "Vite là công cụ build và máy chủ phát triển cho ứng dụng web hiện đại. Vite dùng module ESM trong lúc phát triển, hỗ trợ cập nhật nóng và đóng gói bản production qua Rolldown. Dự án dùng Vite 8.2.8 cùng plugin React 6.0.4."},
+        {"label": "Ưu điểm:", "text": "Khởi động nhanh, cập nhật giao diện tức thời, cấu hình gọn và tạo bản build với kích thước hợp lý. Tính năng chia mã theo route giúp tối ưu tải trang."},
+        {"label": "Nhược điểm:", "text": "Cần thêm cấu hình cho các trường hợp đặc thù như biến môi trường, proxy hay tích hợp dịch vụ bên ngoài. Một số thư viện cũ có thể chưa tương thích hoàn toàn với hệ sinh thái ESM mới."},
+        {"label": "Công dụng:", "text": "Chạy môi trường phát triển, build bản tĩnh và hỗ trợ tách mã theo từng trang."},
+        {"label": "Ứng dụng trong đề tài:", "text": "Vite chạy giao diện web tại cổng phát triển 5173 và tạo thư mục dist cho bản triển khai. Dockerfile dùng Node.js để chạy npm run build, sau đó nginx phục vụ các tệp tĩnh này."}
+      ]
+    },
+    {
+      "heading": "2.4. Tailwind CSS",
+      "bullets": [
+        {"label": "Tổng quan:", "text": "Tailwind CSS là framework CSS theo hướng utility-first. Thay vì viết nhiều tệp CSS tùy chỉnh, người dùng kết hợp các lớp tiện ích ngay trong giao diện. Dự án dùng Tailwind CSS 4.3.3 qua @tailwindcss/postcss và autoprefixer."},
+        {"label": "Ưu điểm:", "text": "Tăng năng suất phát triển, dễ tùy chỉnh, hỗ trợ thiết kế đáp ứng, tái sử dụng lớp tiện ích và chỉ sinh CSS cho các lớp thực sự dùng tới."},
+        {"label": "Nhược điểm:", "text": "Làm mã JSX dài hơn, không cung cấp sẵn component hoàn chỉnh và đòi hỏi thống nhất quy ước lớp để dễ bảo trì về sau."},
+        {"label": "Công dụng:", "text": "Xây dựng giao diện nhanh, tạo bố cục đáp ứng và điều chỉnh màu sắc, khoảng cách, kiểu chữ cho nhiều màn hình."},
+        {"label": "Ứng dụng trong đề tài:", "text": "Tailwind được dùng trong các tệp giao diện web để tạo bố cục cho trang chủ, tìm kiếm, chi tiết dịch vụ, thanh toán và bảng điều khiển. Các lớp đáp ứng giúp giao diện hiển thị tốt trên máy tính và điện thoại."}
+      ]
+    },
+    {
+      "heading": "2.5. React Native và Expo",
+      "bullets": [
+        {"label": "Tổng quan:", "text": "React Native là khung phát triển ứng dụng di động bằng JavaScript và React. Expo là nền tảng xây dựng quanh React Native, cung cấp nhiều module bản địa và quy trình chạy, đóng gói bản Android, iOS. Dự án dùng React Native 0.88.1 và Expo 58.0.23."},
+        {"label": "Ưu điểm:", "text": "Một mã nguồn có thể chạy trên Android, iOS và bản xem trước web. Expo cung cấp sẵn camera, vị trí, thông báo, SecureStore và cảm biến, giúp giảm công việc cấu hình bản địa."},
+        {"label": "Nhược điểm:", "text": "Một số tính năng đặc thù cần viết module bản địa hoặc dùng development build. Expo Go không chứa mọi native module, nên tính năng AR có module riêng không chạy đầy đủ trong Expo Go."},
+        {"label": "Công dụng:", "text": "Xây dựng ứng dụng di động dùng chung API với web, lưu phiên đăng nhập an toàn, gửi thông báo đẩy và truy cập phần cứng của điện thoại."},
+        {"label": "Ứng dụng trong đề tài:", "text": "Thư mục mobile chứa toàn bộ ứng dụng Expo. Ứng dụng dùng SecureStore cho token, Expo Location để tìm dịch vụ gần, Expo Notifications để nhận thông báo và module vintravel-spatial-ar viết bằng Kotlin và Swift cho màn chỉ hướng AR."}
+      ]
+    },
+    {
+      "heading": "2.6. Recharts",
+      "bullets": [
+        {"label": "Tổng quan:", "text": "Recharts là thư viện vẽ biểu đồ xây dựng trên React và D3.js. Thư viện cung cấp nhiều loại biểu đồ như biểu đồ cột, đường, tròn và khu vực, đồng thời hỗ trợ tương tác cơ bản. Dự án dùng Recharts 3.10.1."},
+        {"label": "Ưu điểm:", "text": "Dễ tích hợp với component React, cấu hình bằng dữ liệu và thuộc tính rõ ràng, hỗ trợ nhiều kiểu biểu đồ và phù hợp cho bảng điều khiển."},
+        {"label": "Nhược điểm:", "text": "Tùy chỉnh sâu về mặt thị giác có thể khó hơn so với thư viện biểu đồ cấp thấp. Với tập dữ liệu rất lớn cần xử lý rút gọn trước khi vẽ."},
+        {"label": "Công dụng:", "text": "Hiển thị dữ liệu thống kê dưới dạng biểu đồ trực quan trong các trang quản trị và phân tích."},
+        {"label": "Ứng dụng trong đề tài:", "text": "Recharts được dùng trong các trang báo cáo và phân tích như admin Reports, partner Analytics và partner Revenue để hiển thị doanh thu, tỷ lệ hủy đơn và công suất phòng."}
+      ]
+    },
+    {
+      "heading": "2.7. jsPDF",
+      "bullets": [
+        {"label": "Tổng quan:", "text": "jsPDF là thư viện JavaScript mã nguồn mở dùng để tạo tệp PDF ngay trong trình duyệt. Thư viện hỗ trợ văn bản, hình ảnh và có thể kết hợp với html2canvas để chuyển nội dung giao diện thành PDF. Dự án dùng jsPDF 4.2.1."},
+        {"label": "Ưu điểm:", "text": "Tạo PDF trực tiếp phía client, API dễ dùng, không cần cài đặt dịch vụ tạo PDF riêng và hỗ trợ tùy chỉnh nội dung khá linh hoạt."},
+        {"label": "Nhược điểm:", "text": "Hỗ trợ phông chữ và bố cục phức tạp còn hạn chế. Nội dung tiếng Việt cần chú ý nhúng font phù hợp để tránh lỗi ký tự."},
+        {"label": "Công dụng:", "text": "Tạo hóa đơn, phiếu xác nhận và xuất dữ liệu dạng PDF từ ứng dụng web hoặc di động."},
+        {"label": "Ứng dụng trong đề tài:", "text": "jsPDF được dùng trong src/utils/orderPdf.js và mobile/OrderPdfActions.js để khách tải phiếu đặt chỗ ngay trên web hoặc điện thoại. Phiếu gồm thông tin khách, dịch vụ, giá, trạng thái và mã nhận phòng."}
+      ]
+    },
+    {
+      "heading": "2.8. Apache PDFBox",
+      "bullets": [
+        {"label": "Tổng quan:", "text": "Apache PDFBox là thư viện Java dùng để tạo, đọc và chỉnh sửa tài liệu PDF. Khác với jsPDF chạy ở trình duyệt, PDFBox chạy phía máy chủ. Dự án dùng PDFBox 3.0.8."},
+        {"label": "Ưu điểm:", "text": "Tạo PDF ổn định phía server, hỗ trợ nhúng phông chữ, chèn hình ảnh và kiểm soát bố cục chặt chẽ. Phù hợp để tạo tài liệu gửi kèm email."},
+        {"label": "Nhược điểm:", "text": "Cấu hình phông chữ và căn chỉnh bố cục cần nhiều mã hơn so với tạo HTML. Tạo PDF ở server tiêu thụ tài nguyên khi có nhiều đơn cùng lúc."},
+        {"label": "Công dụng:", "text": "Tạo chứng từ đặt chỗ, hóa đơn và tài liệu cần đính kèm trong thư điện tử."},
+        {"label": "Ứng dụng trong đề tài:", "text": "Lớp BookingConfirmationDocument.java dùng PDFBox để tạo phiếu đặt chỗ có nhúng font Noto Sans và mã QR. Phiếu này được gửi kèm thư xác nhận qua hàng đợi email."}
+      ]
+    },
+    {
+      "heading": "2.9. Java và Spring Boot",
+      "bullets": [
+        {"label": "Tổng quan:", "text": "Java là ngôn ngữ lập trình chính của phần máy chủ, với phiên bản 21 được khai báo trong pom.xml. Spring Boot 3.5.16 là khung ứng dụng giúp xây dựng API REST, bảo mật, truy cập dữ liệu và tác vụ nền."},
+        {"label": "Ưu điểm:", "text": "Hệ sinh thái ổn định, hỗ trợ mạnh cho ứng dụng doanh nghiệp, tích hợp dễ dàng với Spring Security, Spring Data JPA, Spring Mail và các tác vụ định kỳ."},
+        {"label": "Nhược điểm:", "text": "Thời gian khởi động và mức tiêu thụ bộ nhớ lớn hơn so với một số runtime nhẹ. Cấu hình nhiều module đòi hỏi hiểu rõ cơ chế dependency injection."},
+        {"label": "Công dụng:", "text": "Xây dựng máy chủ API, xử lý nghiệp vụ, kiểm soát quyền truy cập, quản lý giao dịch và gọi dịch vụ bên ngoài."},
+        {"label": "Ứng dụng trong đề tài:", "text": "Máy chủ VinTravel nằm trong thư mục server, chạy tại cổng 4000 và context path /api. Các module gồm auth, catalog, bookings, payments, partners, reviews, notifications, trips và ai. Giá đơn được tính ở server, không tin giá do giao diện gửi lên."}
+      ]
+    },
+    {
+      "heading": "2.10. MySQL, JPA và Flyway",
+      "bullets": [
+        {"label": "Tổng quan:", "text": "MySQL 8 là cơ sở dữ liệu quan hệ của dự án. Spring Data JPA dùng để ánh xạ thực thể và truy vấn dữ liệu, còn Flyway được khai báo để hỗ trợ migration có phiên bản khi bật cấu hình."},
+        {"label": "Ưu điểm:", "text": "Cấu trúc bảng rõ ràng, phù hợp với dữ liệu đơn hàng, thanh toán và tồn kho cần nhất quán. JPA giảm mã SQL lặp lại, Flyway giúp quản lý thay đổi lược đồ."},
+        {"label": "Nhược điểm:", "text": "Thiết kế quan hệ cần cân nhắc kỹ để tránh truy vấn phức tạp. Migration phải được kiểm tra cẩn thận để không làm sai dữ liệu hiện có."},
+        {"label": "Công dụng:", "text": "Lưu trữ người dùng, dịch vụ, phòng, lịch giá, đơn hàng, thanh toán, voucher, đánh giá, tin nhắn và nhật ký kiểm tra."},
+        {"label": "Ứng dụng trong đề tài:", "text": "Lược đồ nằm trong server/db/schema.sql. Docker Compose khởi động MySQL 8 và tự import lược đồ lần đầu. Các bảng lịch phòng và đơn hàng được cập nhật trong cùng giao dịch để tránh bán trùng tồn."}
+      ]
+    },
+    {
+      "heading": "2.11. JSON Web Token",
+      "bullets": [
+        {"label": "Tổng quan:", "text": "JSON Web Token là chuẩn biểu diễn dữ liệu dạng JSON gồm Header, Payload và Signature, dùng để xác thực và ủy quyền. Dự án dùng thư viện jjwt 0.12.6."},
+        {"label": "Ưu điểm:", "text": "Không cần lưu phiên trên server, dễ dùng cho API và phù hợp khi web cùng di động dùng chung máy chủ. Token có thể mang vai trò người dùng để phân quyền nhanh."},
+        {"label": "Nhược điểm:", "text": "Không thu hồi dễ dàng sau khi phát hành nếu không có cơ chế bổ sung. Token bị lộ có thể bị dùng lại trong thời hạn, nên cần lưu trữ an toàn và dùng thời hạn ngắn."},
+        {"label": "Công dụng:", "text": "Xác thực người dùng, phân quyền API và truyền thông tin định danh giữa client và server."},
+        {"label": "Ứng dụng trong đề tài:", "text": "Access token có hạn 15 phút, refresh token có hạn 7 ngày. Refresh token được lưu dạng băm và bị thu hồi khi đổi mật khẩu. Trên di động, token được lưu bằng SecureStore và tự làm mới khi hết hạn."}
+      ]
+    },
+    {
+      "heading": "2.12. BCrypt",
+      "bullets": [
+        {"label": "Tổng quan:", "text": "BCrypt là thuật toán băm mật khẩu có cơ chế salt và key stretching. Cùng một mật khẩu khi băm nhiều lần cho kết quả khác nhau nhờ salt ngẫu nhiên, giúp chống rainbow table và tấn công dò tìm."},
+        {"label": "Ưu điểm:", "text": "Bảo mật cao, có thể điều chỉnh độ khó, dễ tích hợp qua Spring Security và an toàn hơn so với việc lưu mật khẩu dạng văn bản thường."},
+        {"label": "Nhược điểm:", "text": "Tốn tài nguyên tính toán hơn hash thông thường, không đảo ngược được và cần chọn hệ số độ khó phù hợp với phần cứng triển khai."},
+        {"label": "Công dụng:", "text": "Lưu mật khẩu người dùng và mã xác thực một lần trong cơ sở dữ liệu."},
+        {"label": "Ứng dụng trong đề tài:", "text": "SecurityConfig.java khai báo BCryptPasswordEncoder. AuthService dùng BCrypt cho mật khẩu và OTP, ngay cả chế độ phát triển có ghi OTP ra log thì giá trị ghi log là mã đã băm."}
+      ]
+    },
+    {
+      "heading": "2.13. Cloudinary và AWS S3",
+      "bullets": [
+        {"label": "Tổng quan:", "text": "Cloudinary là dịch vụ lưu trữ và tối ưu hình ảnh trên đám mây. AWS S3 là dịch vụ lưu trữ đối tượng. Ứng dụng dùng FileStorageService để chuyển đổi giữa lưu cục bộ, Cloudinary và S3 theo cấu hình."},
+        {"label": "Ưu điểm:", "text": "Ảnh được lưu tập trung, có thể tối ưu và phân phối qua CDN. Cấu hình theo biến môi trường giúp đổi nhà cung cấp lưu trữ mà không sửa nghiệp vụ."},
+        {"label": "Nhược điểm:", "text": "Phụ thuộc vào dịch vụ bên ngoài khi bật cloud, phát sinh chi phí và cần quản lý khóa truy cập cẩn thận. Chế độ lưu cục bộ thì cần quản lý volume và sao lưu."},
+        {"label": "Công dụng:", "text": "Lưu ảnh dịch vụ, ảnh đại diện, logo đối tác, banner và các tệp tải lên từ giao diện."},
+        {"label": "Ứng dụng trong đề tài:", "text": "Dự án khai báo cloudinary-core 2.4.0 và AWS S3 SDK 2.28.0. Docker Compose dùng volume uploads_data để giữ ảnh khi chạy local. FileController chặn ảnh base64 và kiểm tra đường dẫn trước khi đọc tệp."}
+      ]
+    },
+    {
+      "heading": "2.14. Gemini API",
+      "bullets": [
+        {"label": "Tổng quan:", "text": "Gemini API là dịch vụ mô hình ngôn ngữ lớn của Google. Ứng dụng gọi API này qua RestClient phía server để tạo ra các câu trả lời tiếng Việt có cấu trúc. Mô hình mặc định là gemini-3.5-flash-lite và có mô hình dự phòng."},
+        {"label": "Ưu điểm:", "text": "Hiểu ngôn ngữ tự nhiên, hỗ trợ nhiều lượt hội thoại và có thể trả về JSON theo định dạng yêu cầu. Khi kết hợp dữ liệu catalog, trợ lý đưa ra gợi ý sát với dịch vụ thật."},
+        {"label": "Nhược điểm:", "text": "Có thể tạo thông tin sai nếu không ràng buộc dữ liệu. Chi phí và hạn mức gọi API cần kiểm soát. Kết quả cần được kiểm tra định dạng trước khi trả về giao diện."},
+        {"label": "Công dụng:", "text": "Tư vấn du lịch, gợi ý dịch vụ, lập lịch trình, tạo bản nháp đặt chỗ và hỗ trợ tra cứu thời tiết."},
+        {"label": "Ứng dụng trong đề tài:", "text": "AiTravelService.java gửi system prompt yêu cầu AI chỉ dùng giá và dịch vụ từ CATALOG, trả về JSON gồm reply, recommendationIds, bookingDraft và suggestions. Mọi bản nháp đều có needsConfirmation=true và người dùng phải bấm xác nhận trước khi thanh toán."}
+      ]
+    },
+    {
+      "heading": "2.15. Leaflet và React Leaflet",
+      "bullets": [
+        {"label": "Tổng quan:", "text": "Leaflet là thư viện JavaScript mã nguồn mở dùng để tạo bản đồ tương tác. React Leaflet là lớp tích hợp Leaflet vào component React. Dự án dùng Leaflet 1.9.4 và React Leaflet 5.0.0."},
+        {"label": "Ưu điểm:", "text": "Nhẹ, dễ tích hợp, hỗ trợ marker, popup và nhiều lớp bản đồ. Hoạt động tốt trên cả máy tính và điện thoại."},
+        {"label": "Nhược điểm:", "text": "Cần xử lý CSS và kích thước khung chứa đúng cách. Một số chức năng nâng cao cần plugin bổ sung."},
+        {"label": "Công dụng:", "text": "Hiển thị vị trí điểm đến, dịch vụ gần người dùng và hỗ trợ tìm kiếm theo khoảng cách."},
+        {"label": "Ứng dụng trong đề tài:", "text": "Thành phần SearchMap.jsx trên web dùng bản đồ để hiển thị vị trí dịch vụ. Máy chủ có API nearby để trả về dịch vụ theo tọa độ và khoảng cách."}
+      ]
+    },
+    {
+      "heading": "2.16. ZXing",
+      "bullets": [
+        {"label": "Tổng quan:", "text": "ZXing là thư viện mã nguồn mở dùng để tạo và đọc mã vạch, mã QR. Ứng dụng dùng @zxing/browser 0.2.1 ở phía web và zxing-core 3.5.4 ở phía máy chủ."},
+        {"label": "Ưu điểm:", "text": "Hỗ trợ nhiều định dạng mã, dễ tạo ảnh QR và quét mã từ camera hoặc hình ảnh. Có thể dùng ở cả client và server."},
+        {"label": "Nhược điểm:", "text": "Độ chính xác khi quét phụ thuộc chất lượng camera và ánh sáng. Mã QR cần có thời hạn và kiểm tra quyền để tránh dùng lại trái phép."},
+        {"label": "Công dụng:", "text": "Tạo mã QR phục vụ check-in và quét mã xác nhận khách."},
+        {"label": "Ứng dụng trong đề tài:", "text": "OrderCheckInService.java phát mã QR có hạn ngắn cho đơn đã thanh toán. Đối tác dùng trang CheckIn trên web hoặc màn OrderCheckInPass trên di động để quét mã và xác nhận khách đến."}
+      ]
+    },
+    {
+      "heading": "2.17. Docker",
+      "bullets": [
+        {"label": "Tổng quan:", "text": "Docker là nền tảng container hóa giúp đóng gói ứng dụng cùng môi trường chạy. Docker Compose cho phép định nghĩa nhiều service trong một tệp cấu hình. Dự án dùng Docker cho MySQL, backend, frontend và phpMyAdmin."},
+        {"label": "Ưu điểm:", "text": "Môi trường nhất quán giữa các máy, khởi động nhanh, dễ dừng và khởi động lại, hỗ trợ volume để giữ dữ liệu và phù hợp cho phát triển lẫn kiểm thử."},
+        {"label": "Nhược điểm:", "text": "Cần hiểu mạng, volume và cổng của container. Dữ liệu trạng thái cần sao lưu riêng, và việc cấu hình sai cổng dễ gây xung đột với dịch vụ cài trên máy."},
+        {"label": "Công dụng:", "text": "Khởi động cơ sở dữ liệu, chạy ứng dụng trong môi trường cô lập và dựng nhanh môi trường kiểm thử."},
+        {"label": "Ứng dụng trong đề tài:", "text": "docker-compose.yml định nghĩa service mysql, backend, frontend và phpmyadmin. Tệp schema.sql được tự import lần đầu. Backend build từ server/Dockerfile, frontend build bằng Node.js rồi phục vụ qua nginx."}
+      ]
+    },
+    {
+      "heading": "2.18. GitHub Actions",
+      "bullets": [
+        {"label": "Tổng quan:", "text": "GitHub Actions là dịch vụ tự động hóa trong GitHub, cho phép định nghĩa quy trình kiểm tra, build và triển khai bằng tệp cấu hình. Dự án có tệp .github/workflows/ci.yml."},
+        {"label": "Ưu điểm:", "text": "Tích hợp trực tiếp với kho mã nguồn, chạy kiểm tra khi có push hoặc pull request, hỗ trợ ma trận môi trường và lưu artifact khi kiểm thử thất bại."},
+        {"label": "Nhược điểm:", "text": "Cần viết đúng cấu hình và quản lý bí mật. Quy trình có nhiều service có thể tốn thời gian và tài nguyên trên runner."},
+        {"label": "Công dụng:", "text": "Kiểm tra mã nguồn, chạy unit test, build ứng dụng và chạy kiểm thử end-to-end tự động."},
+        {"label": "Ứng dụng trong đề tài:", "text": "CI gồm bốn nhóm công việc gồm lint và build web, chạy test Maven, export bản Expo web và chạy Playwright với MySQL, backend, frontend cùng mobile preview. Khi thất bại, CI tải log và báo cáo kiểm thử lên artifact."}
+      ]
+    }
+  ]
+}

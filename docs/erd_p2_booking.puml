@@ -1,0 +1,138 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 10
+skinparam ArrowColor #333333
+skinparam ArrowThickness 1
+skinparam linetype ortho
+skinparam nodesep 14
+skinparam ranksep 18
+left to right direction
+skinparam entity {
+  BackgroundColor #FFFFFF
+  BorderColor #333333
+  FontSize 10
+  HeaderBackgroundColor #E8EEF8
+}
+hide circle
+hide empty members
+hide stereotype
+title Hình 4.2. Mô hình dữ liệu VinTravel - Phần 2: Dịch vụ, đặt chỗ và thanh toán
+
+entity "destinations" as dest {
+  id <<PK>>
+  public_id <<UQ>>
+  name
+  slug <<UQ>>
+  region
+  active
+}
+
+entity "services" as services {
+  id <<PK>>
+  public_id <<UQ>>
+  partner_id <<FK>>
+  destination_id <<FK>>
+  type
+  name
+  slug <<UQ>>
+  location
+  latitude
+  longitude
+  price
+  rating
+  featured
+  status
+}
+
+entity "hotel_rooms" as rooms {
+  id <<PK>>
+  service_id <<FK>>
+  room_type
+  max_guests
+  price
+  available
+}
+
+entity "hotel_room_days" as roomdays {
+  id <<PK>>
+  room_id <<FK>>
+  night
+  capacity
+  nightly_price
+}
+
+entity "vouchers" as vouchers {
+  id <<PK>>
+  code <<UQ>>
+  discount_type
+  discount_value
+  quantity
+  used
+  status
+}
+
+entity "orders" as orders {
+  id <<PK>>
+  public_id <<UQ>>
+  order_code <<UQ>>
+  user_id <<FK>>
+  partner_id <<FK>>
+  service_id <<FK>>
+  room_id <<FK>>
+  voucher_id <<FK>>
+  service_type
+  check_in
+  check_out
+  total_price
+  status
+  payment_status
+  paid_at
+}
+
+entity "payments" as payments {
+  id <<PK>>
+  order_id <<FK>>
+  method
+  amount
+  status
+  transaction_id <<UQ>>
+  checkout_url
+}
+
+entity "payment_audit_logs" as payaudit {
+  id <<PK>>
+  transaction_id <<FK>>
+  admin_id <<FK>>
+  action
+}
+
+entity "refunds" as refunds {
+  id <<PK>>
+  order_id <<FK>>
+  user_id <<FK>>
+  amount
+  status
+  processed_by <<FK>>
+}
+
+entity "order_checkins" as checkins {
+  order_id <<PK>><<FK>>
+  token_digest <<UQ>>
+  expires_at
+  checked_in_at
+}
+
+dest ||--o{ services
+services ||--o{ rooms
+rooms ||--o{ roomdays
+services ||--o{ orders
+rooms ||--o| orders
+vouchers ||--o{ orders
+orders ||--o{ payments
+payments ||--o{ payaudit
+orders ||--o| refunds
+orders ||--o| checkins
+
+@enduml

@@ -1,0 +1,56 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Environment files — chứa secret (CLOUDINARY_API_SECRET, MAIL_PASSWORD, ...).
+# Luôn luôn ignore. Copy từ .env.example khi cần.
+.env
+.env.*
+!.env.example
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Local credentials, tokens and debug artifacts
+**/*token*.txt
+**/*tokens*.ps1
+**/payload.json
+**/reject.json
+**/login.json
+**/*.err
+**/*.out
+tmp_*
+*-log.txt
+encoding-issues.txt
+playwright-report/
+test-results/
+mobile/dist-*/
+backend-ci.log
+frontend-ci.log
+screenshots/
+uploads/
+server/uploads/
+server/BOOT-INF/
+server/scc/
+backups/
+_cloudinary-list.json
+*-dashboard.png
+*-mobile.png

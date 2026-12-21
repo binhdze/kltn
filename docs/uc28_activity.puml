@@ -1,0 +1,46 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam activity {
+  BackgroundColor #87CEEB
+  BorderColor #333333
+  FontSize 10
+  StartColor black
+  EndColor black
+}
+skinparam arrow {
+  Color #333333
+  FontSize 9
+}
+skinparam diamond {
+  BackgroundColor #87CEEB
+  BorderColor #333333
+}
+skinparam swimlane {
+  BorderColor #999999
+  TitleBackgroundColor #E5E5E5
+  BackgroundColor white
+  FontSize 11
+}
+
+|Đối tác|
+start
+:Mở danh sách đánh giá của dịch vụ;
+:Chọn đánh giá, nhập phản hồi, bấm gửi;
+|System|
+if (Đánh giá thuộc dịch vụ của đối tác?) then (không)
+  :Thông báo không có quyền;
+  stop
+endif
+if (Nội dung hợp lệ và được phép phản hồi?) then (không)
+  :Yêu cầu nhập lại hoặc chờ duyệt;
+  stop
+endif
+:Lưu nội dung phản hồi và thời điểm;
+:Thông báo người đã đánh giá;
+:Trả đánh giá đã phản hồi;
+|Đối tác|
+:Xem phản hồi trong trang quản lý;
+stop
+@enduml

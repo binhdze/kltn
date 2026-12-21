@@ -1,0 +1,60 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam activity {
+  BackgroundColor #87CEEB
+  BorderColor #333333
+  FontSize 10
+  StartColor black
+  EndColor black
+}
+skinparam arrow {
+  Color #333333
+  FontSize 9
+}
+skinparam diamond {
+  BackgroundColor #87CEEB
+  BorderColor #333333
+}
+skinparam swimlane {
+  BorderColor #999999
+  TitleBackgroundColor #E5E5E5
+  BackgroundColor white
+  FontSize 11
+}
+
+|Khách truy cập|
+start
+:Nhập từ khóa, chọn loại dịch vụ hoặc điểm đến;
+|System|
+:Tìm dịch vụ đang hoạt động phù hợp điều kiện;
+if (Tải danh sách thành công?) then (không)
+  :Báo lỗi, đề nghị thử lại;
+  stop
+endif
+:Trả danh sách đã phân trang kèm nhà cung cấp;
+|Khách truy cập|
+:Xem danh sách dịch vụ;
+if (Tìm theo vị trí?) then (có)
+  :Bật vị trí hiện tại;
+  |System|
+  if (Tọa độ và bán kính hợp lệ?) then (không)
+    :Yêu cầu nhập lại;
+  else (có)
+    :Tính khoảng cách, sắp xếp gần nhất, giới hạn 30;
+    :Trả danh sách gần bạn;
+  endif
+endif
+:Chọn một dịch vụ;
+|System|
+if (Dịch vụ tồn tại và đang hoạt động?) then (không)
+  :Báo dịch vụ không khả dụng;
+  stop
+endif
+:Trả chi tiết dịch vụ kèm nhà cung cấp;
+|Khách truy cập|
+:Xem chi tiết, bản đồ, loại phòng nếu là khách sạn;
+:Chọn đặt chỗ hoặc lưu yêu thích;
+stop
+@enduml

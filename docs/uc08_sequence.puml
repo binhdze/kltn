@@ -1,0 +1,47 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequence {
+  ArrowColor #333333
+  ActorBorderColor #333333
+  LifeLineBorderColor #999999
+  ParticipantBackgroundColor white
+  ParticipantBorderColor #333333
+  BoxBackgroundColor white
+  BoxBorderColor #999999
+  FontSize 9
+}
+autonumber
+
+actor "Người dùng" as User
+participant "GD_DanhGia" as UI
+participant "ReviewController" as Ctrl
+participant "ReviewService" as Svc
+database "OrderRepository" as OrderDB
+database "ReviewRepository" as ReviewDB
+database "ServiceRepository" as ServiceDB
+
+User -> UI : mở đơn đã dùng, bấm viết đánh giá
+UI -> Ctrl : kiểm tra điều kiện đánh giá
+Ctrl -> Svc : kiểm tra chủ đơn và trạng thái
+alt Không đủ điều kiện
+  Svc --> UI : báo lỗi
+else Đủ điều kiện
+  Svc --> UI : thông tin dịch vụ
+end
+
+User -> UI : chọn điểm, nhập nhận xét, chọn ảnh
+UI -> Ctrl : gửi đánh giá
+Ctrl -> Svc : tạo đánh giá
+Svc -> Svc : kiểm tra điểm, nội dung, ảnh
+alt Đã đánh giá
+  Svc --> UI : từ chối, đã có đánh giá
+else Chưa đánh giá
+  Svc -> ReviewDB : lưu đánh giá
+  Svc -> ServiceDB : tính lại điểm trung bình
+  ServiceDB --> Svc : điểm mới
+  Svc --> UI : đánh giá đã tạo
+  UI --> User : thông báo thành công
+end
+@enduml

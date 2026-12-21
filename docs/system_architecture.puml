@@ -1,0 +1,69 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam linetype ortho
+skinparam componentStyle rectangle
+
+skinparam rectangle {
+  BorderColor #7a8ca3
+  BackgroundColor #ffffff
+}
+skinparam package {
+  BorderColor #4a5b73
+  FontStyle bold
+}
+
+title Sơ đồ kiến trúc tổng thể – VinTravel
+
+package "Tầng trình bày (Client)" as PRES #eaf2fb {
+  component "Web SPA\nReact 19 + Vite\nCông khai / Đối tác / Quản trị" as WEB
+  component "Mobile App\nReact Native + Expo\nLịch trình, AR, check-in" as MOBILE
+}
+
+package "Tầng truy cập (Gateway)" as GATE #f4f7fb {
+  component "Nginx\nphục vụ SPA, gzip, cache asset" as NGINX
+  component "CORS + HTTPS" as CORS
+}
+
+package "Tầng ứng dụng (Spring Boot 3.5 / Java 21)" as APP #f0f7ef {
+  component "REST API  /api\nSpring MVC + Validation" as API
+  component "Bảo mật\nSpring Security + JWT (Access/Refresh)" as SEC
+  component "Nghiệp vụ theo module\nauth · users · partners · catalog\nbookings · payments · refunds\nreviews · favorites · trips · chat\nsupport · notifications · payouts\nleads · guides · settings · audit · ai" as BIZ
+  component "Truy cập dữ liệu\nSpring Data JPA (Hibernate)" as JPA
+  component "Dịch vụ hạ tầng\nmail · storage · push · payment" as INFRA
+  component "Actuator + Prometheus\nSwagger UI /docs" as OBS
+}
+
+package "Tầng dữ liệu" as DATA #fdf5e8 {
+  database "MySQL 8\n43 bảng, utf8mb4" as MYSQL
+  component "Flyway\nquản lý phiên bản schema" as FLYWAY
+}
+
+package "Dịch vụ bên ngoài" as EXT #f7f0f5 {
+  component "Cloudinary / S3\nlưu ảnh, giấy phép" as STORAGE
+  component "SMTP\nOTP, xác nhận đơn" as MAIL
+  component "Cổng thanh toán\nQR / thẻ / ví điện tử" as PAY
+  component "Expo Push\nthông báo thiết bị" as PUSH
+  component "Dịch vụ AI & thời tiết\ngợi ý hành trình" as AI
+}
+
+WEB --> NGINX : tải giao diện
+MOBILE ..> API : gọi API
+NGINX --> CORS
+CORS --> API : HTTP/JSON
+API --> SEC : xác thực, phân quyền
+SEC --> BIZ : xử lý nghiệp vụ
+BIZ --> JPA
+JPA --> MYSQL : JDBC
+FLYWAY ..> MYSQL : tạo / nâng cấp bảng
+BIZ --> INFRA
+INFRA --> STORAGE
+INFRA --> MAIL
+INFRA --> PAY
+INFRA --> PUSH
+BIZ --> AI
+OBS ..> API : giám sát, tài liệu
+
+@enduml

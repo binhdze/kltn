@@ -1,0 +1,50 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #3C3C3C
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #3C3C3C
+skinparam ArrowColor #3C3C3C
+skinparam SwimlaneBorderColor #3C3C3C
+skinparam SwimlaneTitleBackgroundColor #F2F2F2
+
+title UC02 – Đăng nhập hệ thống
+
+|Người dùng / Quản trị viên|
+start
+:Mở trang đăng nhập;
+:Nhập thư điện tử, mật khẩu;
+:Chọn "Đăng nhập";
+
+|Hệ thống|
+if (Thông tin hợp lệ?) then (không)
+  :Báo lỗi tại trường nhập;
+  goto ket_thuc
+endif
+
+if (Đăng nhập bằng OTP hoặc Google?) then (có)
+  :Xác minh OTP hoặc tài khoản Google;
+endif
+
+if (Thông tin đúng?) then (không)
+  :Báo lỗi, quay lại nhập;
+  goto ket_thuc
+endif
+
+if (Tài khoản hoạt động và đủ quyền?) then (không)
+  :Từ chối truy cập;
+  goto ket_thuc
+endif
+
+:Tạo phiên đăng nhập;
+:Trả thông tin xác thực;
+
+|Người dùng / Quản trị viên|
+:Chuyển đến trang phù hợp vai trò;
+
+|Hệ thống|
+label ket_thuc
+stop
+@enduml

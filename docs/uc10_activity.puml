@@ -1,0 +1,51 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam activity {
+  BackgroundColor #87CEEB
+  BorderColor #333333
+  FontSize 10
+  StartColor black
+  EndColor black
+}
+skinparam arrow {
+  Color #333333
+  FontSize 9
+}
+skinparam diamond {
+  BackgroundColor #87CEEB
+  BorderColor #333333
+}
+skinparam swimlane {
+  BorderColor #999999
+  TitleBackgroundColor #E5E5E5
+  BackgroundColor white
+  FontSize 11
+}
+
+|Người dùng|
+start
+:Bấm Nhắn tin cho đối tác;
+|System|
+if (Dịch vụ và đối tác hợp lệ?) then (không)
+  :Báo không thể liên hệ đối tác;
+  stop
+endif
+:Mở hoặc tạo cuộc hội thoại;
+:Trả lịch sử tin nhắn;
+|Người dùng|
+:Nhập nội dung, bấm gửi;
+|System|
+if (Là thành viên và nội dung hợp lệ?) then (không)
+  :Báo lỗi, yêu cầu nhập lại;
+  stop
+endif
+:Lưu tin nhắn;
+:Cập nhật thời điểm hoạt động;
+:Tăng số chưa đọc của đối tác;
+:Gửi thông báo nếu khả dụng;
+|Người dùng|
+:Mở lại hội thoại, xem tin nhắn và trả lời;
+stop
+@enduml

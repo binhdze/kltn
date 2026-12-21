@@ -1,0 +1,402 @@
+﻿@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 7
+skinparam ArrowColor #333333
+skinparam ArrowThickness 0.8
+skinparam linetype ortho
+skinparam nodesep 6
+skinparam ranksep 12
+skinparam entity {
+  BackgroundColor #FFFFFF
+  BorderColor #333333
+  FontSize 7
+  HeaderBackgroundColor #E8EEF8
+}
+hide circle
+hide empty members
+hide stereotype
+
+entity "users" as users {
+  id <<PK>>
+  public_id <<UQ>>
+  full_name
+  email <<UQ>>
+  phone <<UQ>>
+  password_hash
+  role
+  status
+  last_login_at
+}
+
+entity "partners" as partners {
+  id <<PK>>
+  user_id <<FK>>
+  company_name
+  category
+  city
+  rating
+  total_revenue
+  status
+}
+
+entity "partner_registrations" as preg {
+  id <<PK>>
+  company_name
+  status
+  reviewed_by <<FK>>
+}
+
+entity "pending_registrations" as pendingreg {
+  id <<PK>>
+  email <<UQ>>
+  otp_code
+  password_hash
+  expires_at
+}
+
+entity "refresh_tokens" as rtoken {
+  id <<PK>>
+  user_id <<FK>>
+  token_hash <<UQ>>
+  expires_at
+  revoked_at
+}
+
+entity "login_audits" as lauds {
+  id <<PK>>
+  user_id <<FK>>
+  method
+  success
+  created_at
+}
+
+entity "push_device_tokens" as pushdb {
+  id <<PK>>
+  user_id <<FK>>
+  token
+  platform
+}
+
+entity "destinations" as dest {
+  id <<PK>>
+  public_id <<UQ>>
+  name
+  slug <<UQ>>
+  region
+  active
+}
+
+entity "services" as services {
+  id <<PK>>
+  public_id <<UQ>>
+  partner_id <<FK>>
+  destination_id <<FK>>
+  type
+  name
+  slug <<UQ>>
+  price
+  rating
+  featured
+  status
+}
+
+entity "hotel_rooms" as rooms {
+  id <<PK>>
+  service_id <<FK>>
+  room_type
+  max_guests
+  price
+  available
+}
+
+entity "hotel_room_days" as roomdays {
+  id <<PK>>
+  room_id <<FK>>
+  night
+  capacity
+  nightly_price
+}
+
+entity "banners" as banners {
+  id <<PK>>
+  public_id <<UQ>>
+  image_url
+  link
+  display_order
+  active
+}
+
+entity "vouchers" as vouchers {
+  id <<PK>>
+  public_id <<UQ>>
+  code <<UQ>>
+  discount_type
+  discount_value
+  quantity
+  used
+  status
+}
+
+entity "voucher_usages" as vusage {
+  id <<PK>>
+  voucher_id <<FK>>
+  user_id <<FK>>
+  order_id <<FK>>
+}
+
+entity "orders" as orders {
+  id <<PK>>
+  public_id <<UQ>>
+  order_code <<UQ>>
+  user_id <<FK>>
+  partner_id <<FK>>
+  service_id <<FK>>
+  room_id <<FK>>
+  voucher_id <<FK>>
+  service_type
+  check_in
+  check_out
+  total_price
+  status
+  payment_status
+}
+
+entity "payments" as payments {
+  id <<PK>>
+  order_id <<FK>>
+  method
+  amount
+  status
+  transaction_id <<UQ>>
+  checkout_url
+}
+
+entity "payment_transactions" as paytxn {
+  id <<PK>>
+  order_id <<FK>>
+  txn_ref
+  method
+  amount
+  status
+}
+
+entity "payment_audit_logs" as payaudit {
+  id <<PK>>
+  transaction_id <<FK>>
+  admin_id <<FK>>
+  action
+}
+
+entity "refunds" as refunds {
+  id <<PK>>
+  order_id <<FK>>
+  user_id <<FK>>
+  amount
+  status
+  processed_by <<FK>>
+}
+
+entity "order_checkins" as checkins {
+  order_id <<PK>><<FK>>
+  token_digest <<UQ>>
+  checked_in_at
+}
+
+entity "reviews" as reviews {
+  id <<PK>>
+  service_id <<FK>>
+  user_id <<FK>>
+  order_id <<FK>>
+  rating
+  comment
+  partner_reply_text
+}
+
+entity "favorites" as fav {
+  id <<PK>>
+  user_id <<FK>>
+  service_id <<FK>>
+}
+
+entity "conversations" as conv {
+  id <<PK>>
+  user_id <<FK>>
+  partner_id <<FK>>
+  booking_id <<FK>>
+  service_id <<FK>>
+  last_message_at
+}
+
+entity "chat_messages" as chatmsg {
+  id <<PK>>
+  conversation_id <<FK>>
+  sender_id <<FK>>
+  sender_role
+  body
+}
+
+entity "support_tickets" as tickets {
+  id <<PK>>
+  sender_id <<FK>>
+  sender_type
+  priority
+  status
+  assigned_to <<FK>>
+}
+
+entity "support_messages" as ticketmsg {
+  id <<PK>>
+  ticket_id <<FK>>
+  sender_id <<FK>>
+  body
+}
+
+entity "notifications" as notif {
+  id <<PK>>
+  recipient_id <<FK>>
+  recipient_role
+  type
+  is_read
+}
+
+entity "partner_wallets" as wallets {
+  id <<PK>>
+  partner_id <<FK>>
+  balance
+}
+
+entity "partner_wallet_transactions" as wallettxn {
+  id <<PK>>
+  wallet_id <<FK>>
+  partner_id <<FK>>
+  order_id <<FK>>
+  payout_id <<FK>>
+  type
+  amount
+}
+
+entity "payout_requests" as payouts {
+  id <<PK>>
+  partner_id <<FK>>
+  amount
+  status
+  processed_by <<FK>>
+}
+
+entity "leads" as leads {
+  id <<PK>>
+  partner_id <<FK>>
+  name
+  source
+  status
+}
+
+entity "trip_plans" as trips {
+  id <<PK>>
+  user_id <<FK>>
+  title
+}
+
+entity "trip_plan_stops" as stops {
+  plan_id <<PK>><<FK>>
+  stop_order <<PK>>
+  day_number
+  title
+  order_public_id <<FK>>
+}
+
+entity "guide_categories" as gcat {
+  id <<PK>>
+  code <<UQ>>
+  label
+}
+
+entity "travel_guides" as guides {
+  id <<PK>>
+  category_id <<FK>>
+  author_id <<FK>>
+  title
+  status
+}
+
+entity "site_settings" as settings {
+  id <<PK>>
+  section <<UQ>>
+  updated_by <<FK>>
+}
+
+entity "audit_logs" as audit {
+  id <<PK>>
+  actor_id <<FK>>
+  action
+  target_type
+}
+
+entity "email_templates" as mailtpl {
+  id <<PK>>
+  code <<UQ>>
+  subject
+}
+
+users ||--o| partners
+users ||--o{ rtoken
+users ||--o{ lauds
+users ||--o{ pushdb
+users ||--o{ preg
+users ||--o{ pendingreg
+
+partners ||--o{ services
+dest ||--o{ services
+services ||--o{ rooms
+rooms ||--o{ roomdays
+
+users ||--o{ orders
+partners ||--o{ orders
+services ||--o{ orders
+rooms ||--o| orders
+vouchers ||--o{ orders
+vouchers ||--o{ vusage
+orders ||--o{ vusage
+
+orders ||--o{ payments
+orders ||--o{ paytxn
+paytxn ||--o{ payaudit
+orders ||--o| refunds
+users ||--o{ refunds
+orders ||--o| checkins
+
+services ||--o{ reviews
+users ||--o{ reviews
+orders ||--o| reviews
+users ||--o{ fav
+services ||--o{ fav
+
+users ||--o{ conv
+partners ||--o{ conv
+orders ||--o| conv
+services ||--o| conv
+conv ||--o{ chatmsg
+
+users ||--o{ tickets
+tickets ||--o{ ticketmsg
+users ||--o{ notif
+
+partners ||--|| wallets
+wallets ||--o{ wallettxn
+orders ||--o{ wallettxn
+payouts ||--o{ wallettxn
+partners ||--o{ payouts
+partners ||--o{ leads
+
+users ||--o{ trips
+trips ||--o{ stops
+
+gcat ||--o{ guides
+users ||--o{ guides
+users ||--o{ audit
+users ||--o{ settings
+
+@enduml
+

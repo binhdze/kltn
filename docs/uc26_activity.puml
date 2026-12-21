@@ -1,0 +1,48 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam activity {
+  BackgroundColor #87CEEB
+  BorderColor #333333
+  FontSize 10
+  StartColor black
+  EndColor black
+}
+skinparam arrow {
+  Color #333333
+  FontSize 9
+}
+skinparam diamond {
+  BackgroundColor #87CEEB
+  BorderColor #333333
+}
+skinparam swimlane {
+  BorderColor #999999
+  TitleBackgroundColor #E5E5E5
+  BackgroundColor white
+  FontSize 11
+}
+
+|Đối tác|
+start
+:Chọn khách sạn, thêm hoặc chọn loại phòng;
+:Nhập tên, sức chứa, giá, tiện ích, ảnh;
+|System|
+if (Là chủ sở hữu và dữ liệu hợp lệ?) then (không)
+  :Báo lỗi, yêu cầu nhập lại;
+  stop
+endif
+:Lưu hoặc cập nhật loại phòng;
+:Áp sức chứa mới cho các đêm không ghi đè;
+:Trả kết quả;
+|Đối tác|
+:Xem danh sách loại phòng;
+:Nếu cần, ngưng hoặc xóa phòng;
+|System|
+if (Có đơn còn hiệu lực?) then (có)
+  :Thông báo không thể xóa, đề nghị ngưng;
+  stop
+endif
+:Ngưng hiển thị hoặc xóa;
+@enduml

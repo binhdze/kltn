@@ -1,0 +1,9 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["VinTravelSpatialArModule"]
+  },
+  "android": {
+    "modules": ["vn.vintravel.spatialar.VinTravelSpatialArModule"]
+  }
+}

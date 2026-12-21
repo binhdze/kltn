@@ -1,0 +1,108 @@
+# =============================================================================
+# VinTravel – Docker Compose cho môi trường DEV
+# Bao gồm: MySQL 8 (database) + phpMyAdmin + backend (Spring Boot) + frontend (nginx)
+# Chạy:  docker compose up -d --build   (khởi động / build lại)
+#        docker compose down          (dừng, giữ data)
+#        docker compose down -v       (dừng + XÓA SẠCH data)
+# Sau khi lên:
+#   - Giao diện web:  http://localhost:8080
+#   - Backend API:    http://localhost:4000/api
+#   - phpMyAdmin:     http://localhost:8081
+#   - MySQL:          localhost:3307 (root / root)
+# =============================================================================
+
+services:
+  # ---- Database chính ----
+  mysql:
+    image: mysql:8.0
+    container_name: vintravel-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: vintravel
+      MYSQL_CHARSET: utf8mb4
+      MYSQL_COLLATION: utf8mb4_unicode_ci
+      TZ: Asia/Ho_Chi_Minh
+    ports:
+      - "3308:3306"
+    volumes:
+      # Lưu trữ DB lâu dài (không mất khi restart container)
+      - mysql_data:/var/lib/mysql
+      # Auto-import schema.sql lần đầu khởi động (chỉ chạy khi /docker-entrypoint-initdb.d rỗng)
+      - ./server/db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-time-zone=+07:00
+      - --max_connections=200
+      - --default-authentication-plugin=mysql_native_password
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  # ---- Backend Spring Boot ----
+  backend:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    container_name: vintravel-backend
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      # Trong mạng Docker dùng tên service `mysql` và cổng nội bộ 3306
+      DB_URL: jdbc:mysql://mysql:3306/vintravel?useSSL=false&serverTimezone=Asia/Ho_Chi_Minh&allowPublicKeyRetrieval=true&characterEncoding=utf8&useUnicode=true
+      DB_USERNAME: root
+      DB_PASSWORD: root
+      TZ: Asia/Ho_Chi_Minh
+      # Nạp thêm cấu hình từ .env (JWT, mail, ...) — file .env nằm ở thư mục gốc
+      SPRING_CONFIG_IMPORT: optional:file:/app/config/.env[.properties]
+    ports:
+      - "4000:4000"
+    volumes:
+      # Giữ file upload (ảnh dịch vụ, avatar, banner...) giữa các lần restart
+      - uploads_data:/app/uploads
+      # Cho phép đọc .env local (read-only)
+      - ./.env:/app/config/.env:ro
+
+  # ---- Frontend (React build bằng Vite, phục vụ qua nginx) ----
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        # Trình duyệt trên máy thật gọi backend ở cổng 4000 đã publish ra host
+        VITE_API_URL: http://localhost:4000/api
+    container_name: vintravel-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+
+  # ---- Giao diện web quản lý DB (tuỳ chọn, tiện debug) ----
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: vintravel-phpmyadmin
+    restart: unless-stopped
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+      PMA_ARBITRARY: 1
+      UPLOAD_LIMIT: 300M
+    ports:
+      - "8081:80"
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+volumes:
+  mysql_data:
+    driver: local
+    name: vintravel_mysql_data
+  uploads_data:
+    driver: local

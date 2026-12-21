@@ -1,0 +1,46 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam activity {
+  BackgroundColor #87CEEB
+  BorderColor #333333
+  FontSize 10
+  StartColor black
+  EndColor black
+}
+skinparam arrow {
+  Color #333333
+  FontSize 9
+}
+skinparam diamond {
+  BackgroundColor #87CEEB
+  BorderColor #333333
+}
+skinparam swimlane {
+  BorderColor #999999
+  TitleBackgroundColor #E5E5E5
+  BackgroundColor white
+  FontSize 11
+}
+
+|Đối tác|
+start
+:Mở lịch phòng, chọn khoảng thời gian;
+:Xem giá và sức chứa hiện tại;
+:Chỉnh sửa giá hoặc sức chứa từng đêm, bấm lưu;
+|System|
+if (Là chủ sở hữu và dữ liệu hợp lệ?) then (không)
+  :Báo lỗi, yêu cầu chỉnh sửa;
+  stop
+endif
+if (Sức chứa mới nhỏ hơn số đã đặt?) then (có)
+  :Thông báo không thể giảm dưới mức đã bán;
+  stop
+endif
+:Lưu bản ghi ghi đè theo từng ngày;
+:Trả lịch đã cập nhật;
+|Đối tác|
+:Xem lịch với giá và tồn mới;
+stop
+@enduml

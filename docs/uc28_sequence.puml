@@ -1,0 +1,42 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequence {
+  ArrowColor #333333
+  ActorBorderColor #333333
+  LifeLineBorderColor #999999
+  ParticipantBackgroundColor white
+  ParticipantBorderColor #333333
+  FontSize 9
+}
+autonumber
+
+actor "Đối tác" as Partner
+participant "GD_DanhGiaDoiTac" as UI
+participant "ReviewController" as Ctrl
+participant "ReviewService" as Svc
+database "ReviewRepository" as ReviewDB
+database "ServiceRepository" as ServiceDB
+participant "Thông báo" as Push
+
+Partner -> UI : mở danh sách đánh giá dịch vụ
+UI -> Ctrl : yêu cầu danh sách đánh giá
+Ctrl -> Svc : lấy đánh giá theo đối tác
+Svc -> ServiceDB : kiểm tra chủ sở hữu
+Svc -> ReviewDB : đọc đánh giá theo dịch vụ
+Svc --> UI : danh sách đánh giá
+
+Partner -> UI : nhập phản hồi, bấm gửi
+UI -> Ctrl : gửi phản hồi
+Ctrl -> Svc : xử lý phản hồi
+Svc -> ReviewDB : đọc đánh giá
+Svc -> ServiceDB : kiểm tra dịch vụ thuộc đối tác
+alt Không đúng quyền hoặc nội dung sai
+  Svc --> UI : yêu cầu nhập lại
+else Hợp lệ
+  Svc -> ReviewDB : lưu phản hồi và thời điểm
+  Svc -> Push : thông báo người đánh giá
+  Svc --> UI : đánh giá đã phản hồi
+end
+@enduml

@@ -1,0 +1,73 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequence {
+  ArrowColor #333333
+  ActorBorderColor #333333
+  LifeLineBorderColor #999999
+  ParticipantBackgroundColor white
+  ParticipantBorderColor #333333
+  BoxBackgroundColor white
+  BoxBorderColor #999999
+  FontSize 9
+}
+autonumber
+
+actor "Khách truy cập" as User
+participant "GD_DangKy" as UI
+participant "AuthController" as Ctrl
+participant "AuthService" as Svc
+database "PendingRegistration" as Pending
+participant "Dịch vụ email" as Mail
+database "User" as UserDB
+
+User -> UI : Chọn "Đăng ký OTP"
+UI -> UI : Hiển thị biểu mẫu
+User -> UI : Nhập email, mật khẩu
+UI -> Ctrl : POST /auth/register/otp/request
+Ctrl -> Svc : requestRegistrationOtp(email, password)
+Svc -> UserDB : kiểm traTonTai(email)
+UserDB --> Svc : chưa tồn tại
+Svc -> Pending : xoaPendingHetHan(email)
+Svc -> Svc : kiemTraRateLimit(email, 3/10p)
+Svc -> Svc : sinhOTP(6 so)
+Svc -> Pending : luuPending(email, passwordHash, otpHash)
+Svc -> Mail : guiOTP(email, otp)
+
+alt guiEmailThatBai
+  Mail --> Svc : GUI_THAT_BAI
+  Svc --> Ctrl : EMAIL_DELIVERY_FAILED
+  Ctrl --> UI : Thông báo gửi email lỗi
+  UI --> User : Thử lại sau
+else guiEmailThanhCong
+  Mail --> Svc : GUI_THANH_CONG
+  Svc --> Ctrl : thanhCong
+  Ctrl --> UI : thông báo đã gửi OTP
+end
+
+User -> UI : Nhập mã OTP
+UI -> Ctrl : POST /auth/register/otp/verify
+Ctrl -> Svc : verifyRegistrationOtp(email, otp)
+
+alt OTP sai hoặc hết hạn
+  Svc -> Svc : kiemTraRateLimit(email, 5 lan)
+  Svc -> Pending : tangSoLanSai(email)
+  Svc --> Ctrl : INVALID_OTP
+  Ctrl --> UI : Thông báo OTP sai hoặc hết hạn
+  UI --> User : Yêu cầu nhập lại hoặc gửi lại mã
+else OTP hợp lệ
+  Svc -> Pending : layPending(email)
+  Pending --> Svc : thongTinPending
+  Svc -> UserDB : kiemTraEmailChuaSuDung(email)
+  UserDB --> Svc : chua ton tai
+  Svc -> Pending : xoaPending(email)
+  Svc -> UserDB : taoUser(email, passwordHash, active)
+  UserDB --> Svc : userMoi
+  Svc -> Svc : phatAccessTokenVaRefreshToken(user)
+  Svc --> Ctrl : authResponse
+  Ctrl --> UI : đăng ký thành công
+  UI --> User : Chuyển vào ứng dụng
+end
+
+@enduml

@@ -1,0 +1,55 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #3C3C3C
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #3C3C3C
+skinparam ArrowColor #3C3C3C
+skinparam SwimlaneBorderColor #3C3C3C
+skinparam SwimlaneTitleBackgroundColor #F2F2F2
+
+title UC20 – Đối soát và xác nhận thanh toán
+
+|Quản trị viên|
+start
+:Mở danh sách đơn, áp bộ lọc;
+:Xem chi tiết đơn và lịch sử thanh toán;
+:Mở giao dịch chờ đối soát;
+:Xem ảnh minh chứng và đối chiếu;
+
+|Hệ thống|
+if (Có quyền quản trị?) then (không)
+  :Thông báo không có quyền;
+  goto ket_thuc
+endif
+
+|Quản trị viên|
+if (Minh chứng khớp?) then (không)
+  :Từ chối kèm lý do;
+  |Hệ thống|
+  :Cập nhật giao dịch thất bại, ghi nhật ký;
+  :Thông báo người dùng nộp lại;
+  goto ket_thuc
+endif
+:Xác nhận đã thanh toán;
+
+|Hệ thống|
+if (Giao dịch còn chờ?) then (không)
+  :Thông báo không thể xác nhận lại;
+  goto ket_thuc
+endif
+:Cập nhật giao dịch thành công;
+:Đánh dấu đơn đã thanh toán;
+:Ghi nhật ký kèm mã quản trị;
+:Tăng lượt dùng mã giảm giá nếu có;
+:Thông báo người dùng và đối tác;
+
+|Quản trị viên|
+:Xem danh sách đã cập nhật;
+
+|Hệ thống|
+label ket_thuc
+stop
+@enduml

@@ -1,0 +1,63 @@
+@startuml
+start
+:Khách chọn đăng ký bằng OTP;
+:Khách nhập email và mật khẩu;
+:Khách gửi yêu cầu đăng ký;
+if (Email đã tồn tại?) then (có)
+  :Thông báo email đã được đăng ký;
+  stop
+else (không)
+endif
+if (Có bản ghi chờ cũ đã hết hạn?) then (có)
+  :Xóa bản ghi chờ cũ;
+else (không)
+endif
+if (Đã gửi OTP quá 3 lần trong 10 phút?) then (có)
+  :Thông báo yêu cầu OTP quá nhiều lần;
+  stop
+else (không)
+endif
+:Sinh OTP 6 chữ số và băm bằng BCrypt;
+if (Có bản ghi chờ hợp lệ?) then (có)
+  :Cập nhật OTP mới và thời hạn;
+  note right: Giữ nguyên mật khẩu đã băm ở lần đầu
+else (không)
+  :Tạo bản ghi chờ và băm mật khẩu;
+endif
+:Lưu bản ghi chờ vào cơ sở dữ liệu;
+if (Gửi email OTP thành công?) then (không)
+  :Thông báo không gửi được email;
+  stop
+else (có)
+  :Khách nhận email và nhập OTP;
+endif
+:Khách gửi mã OTP để xác nhận;
+if (Đã nhập sai quá 5 lần?) then (có)
+  :Thông báo nhập sai quá nhiều lần;
+  stop
+else (không)
+endif
+if (OTP đúng và còn hiệu lực?) then (không)
+  :Tăng số lần nhập sai;
+  :Thông báo OTP sai hoặc hết hạn;
+  if (Khách yêu cầu gửi lại mã?) then (có)
+    :Kết thúc luồng hiện tại;
+  else (không)
+    :Kết thúc luồng;
+  endif
+  stop
+else (có)
+endif
+if (Số điện thoại bổ sung đã được dùng?) then (có)
+  :Thông báo số điện thoại đã tồn tại;
+  stop
+else (không)
+endif
+:Tạo người dùng mới;
+:Gắn trạng thái hoạt động và thời điểm xác minh email;
+:Xóa bản ghi chờ;
+:Phát access token và refresh token;
+:Ghi nhật ký đăng ký thành công;
+:Thông báo đăng ký thành công;
+stop
+@enduml

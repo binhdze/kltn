@@ -1,0 +1,49 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #3C3C3C
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #3C3C3C
+skinparam ArrowColor #3C3C3C
+skinparam SwimlaneBorderColor #3C3C3C
+skinparam SwimlaneTitleBackgroundColor #F2F2F2
+
+title UC39 – Lập lịch trình theo ngày
+
+|Người dùng|
+start
+:Mở lịch trình của tôi;
+:Nhập tên lịch trình mới;
+
+|Hệ thống|
+if (Tên hợp lệ?) then (không)
+  :Yêu cầu nhập lại;
+  goto ket_thuc
+endif
+:Tạo lịch trình gắn người dùng;
+:Trả danh sách lịch trình;
+
+|Người dùng|
+:Mở lịch trình, chọn ngày thứ;
+:Chọn đơn đặt chỗ hoặc nhập hoạt động riêng;
+
+|Hệ thống|
+if (Ngày hợp lệ và có nội dung?) then (không)
+  :Yêu cầu chỉnh sửa;
+  goto ket_thuc
+endif
+:Thêm hoạt động vào ngày;
+:Nhóm hoạt động theo từng ngày;
+
+|Người dùng|
+:Xem hoạt động theo ngày;
+:Có thể mở đơn, chỉ hướng hoặc xóa mục;
+
+|Hệ thống|
+:Lưu thay đổi;
+
+label ket_thuc
+stop
+@enduml

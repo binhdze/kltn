@@ -1,0 +1,49 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #3C3C3C
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #3C3C3C
+skinparam ArrowColor #3C3C3C
+skinparam SwimlaneBorderColor #3C3C3C
+skinparam SwimlaneTitleBackgroundColor #F2F2F2
+
+title UC06 – Thanh toán đơn đặt chỗ
+
+|Người dùng|
+start
+:Chọn phương thức thanh toán;
+
+|Hệ thống|
+if (Chủ đơn và đơn còn hiệu lực?) then (không)
+  :Từ chối, báo lỗi;
+  goto ket_thuc
+endif
+:Tạo mã QR hoặc liên kết thanh toán;
+:Tạo hoặc dùng lại giao dịch chờ;
+:Trả thông tin thanh toán và hạn;
+
+|Người dùng|
+:Quét mã hoặc mở liên kết và thanh toán;
+
+|Hệ thống|
+if (Cổng xác nhận thanh toán?) then (chưa)
+  :Chờ, kiểm tra lại sau;
+else (có)
+  if (Thông tin hợp lệ và số tiền khớp?) then (không)
+    :Đánh dấu thất bại, ghi nhật ký;
+    goto ket_thuc
+  endif
+  :Đánh dấu đơn đã thanh toán;
+  :Ghi nhật ký và thông báo;
+endif
+
+|Người dùng|
+:Xem đơn đã thanh toán;
+
+|Hệ thống|
+label ket_thuc
+stop
+@enduml

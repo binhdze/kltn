@@ -1,0 +1,54 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #3C3C3C
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #3C3C3C
+skinparam ArrowColor #3C3C3C
+skinparam SwimlaneBorderColor #3C3C3C
+skinparam SwimlaneTitleBackgroundColor #F2F2F2
+
+title UC15 – Yêu cầu chi trả từ ví đối tác
+
+|Đối tác|
+start
+:Mở trang ví, xem số dư và giao dịch;
+:Nhập số tiền, tài khoản nhận, gửi yêu cầu;
+
+|Hệ thống|
+if (Số tiền hợp lệ và không vượt số dư?) then (không)
+  :Thông báo số dư không đủ;
+  goto ket_thuc
+endif
+:Tạo yêu cầu chi trả trạng thái chờ;
+:Thông báo quản trị viên;
+
+|Đối tác|
+:Xem yêu cầu đang chờ xử lý;
+
+|Hệ thống|
+if (Quản trị viên duyệt?) then (không)
+  :Chuyển sang bị từ chối, giữ số dư;
+  :Thông báo lý do cho đối tác;
+  goto ket_thuc
+endif
+if (Yêu cầu còn chờ và số dư đủ?) then (không)
+  :Yêu cầu làm mới danh sách;
+  goto ket_thuc
+endif
+:Ghi bút toán rút tiền, trừ số dư;
+:Cập nhật trạng thái đã duyệt;
+:Thông báo đối tác;
+if (Quản trị viên đã chuyển tiền?) then (có)
+  :Cập nhật trạng thái đã chi trả;
+endif
+
+|Đối tác|
+:Xem trạng thái đã chi trả và số dư mới;
+
+|Hệ thống|
+label ket_thuc
+stop
+@enduml

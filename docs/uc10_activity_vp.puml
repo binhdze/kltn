@@ -1,0 +1,46 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #3C3C3C
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #3C3C3C
+skinparam ArrowColor #3C3C3C
+skinparam SwimlaneBorderColor #3C3C3C
+skinparam SwimlaneTitleBackgroundColor #F2F2F2
+
+title UC10 – Nhắn tin với đối tác
+
+|Người dùng|
+start
+:Bấm Nhắn tin cho đối tác;
+
+|Hệ thống|
+if (Dịch vụ và đối tác hợp lệ?) then (không)
+  :Báo không thể liên hệ đối tác;
+  goto ket_thuc
+endif
+:Mở hoặc tạo cuộc hội thoại;
+:Trả lịch sử tin nhắn;
+
+|Người dùng|
+:Nhập nội dung, bấm gửi;
+
+|Hệ thống|
+if (Là thành viên và nội dung hợp lệ?) then (không)
+  :Báo lỗi, yêu cầu nhập lại;
+  goto ket_thuc
+endif
+:Lưu tin nhắn;
+:Cập nhật thời điểm hoạt động;
+:Tăng số chưa đọc của đối tác;
+:Gửi thông báo nếu khả dụng;
+
+|Người dùng|
+:Mở lại hội thoại, xem tin nhắn và trả lời;
+
+|Hệ thống|
+label ket_thuc
+stop
+@enduml

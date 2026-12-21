@@ -1,0 +1,39 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #3C3C3C
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #3C3C3C
+skinparam ArrowColor #3C3C3C
+skinparam SwimlaneBorderColor #3C3C3C
+skinparam SwimlaneTitleBackgroundColor #F2F2F2
+
+title UC18 – Xem báo cáo thống kê
+
+|Quản trị viên / Đối tác|
+start
+:Mở trang tổng quan, chọn khoảng thời gian;
+
+|Hệ thống|
+if (Vai trò hợp lệ?) then (không)
+  :Báo không có quyền xem báo cáo;
+  goto ket_thuc
+endif
+if (Khoảng thời gian hợp lệ?) then (không)
+  :Yêu cầu chọn lại;
+  goto ket_thuc
+endif
+:Xác định phạm vi dữ liệu theo vai trò;
+:Tổng hợp đơn, doanh thu, người dùng, dịch vụ;
+:Tính tỷ lệ lấp đầy và tỷ lệ chuyển đổi;
+:Dựng chuỗi thời gian và bảng xếp hạng;
+
+|Quản trị viên / Đối tác|
+:Xem thẻ chỉ số, biểu đồ, bảng dữ liệu;
+
+|Hệ thống|
+label ket_thuc
+stop
+@enduml

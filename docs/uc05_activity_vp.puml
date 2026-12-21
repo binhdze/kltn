@@ -1,0 +1,56 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #3C3C3C
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #3C3C3C
+skinparam ArrowColor #3C3C3C
+skinparam SwimlaneBorderColor #3C3C3C
+skinparam SwimlaneTitleBackgroundColor #F2F2F2
+
+title UC05 – Kiểm tra tồn phòng và giá trước khi đặt
+
+|Người dùng|
+start
+:Chọn phòng, ngày, số phòng, số khách;
+
+|Hệ thống|
+if (Thông tin hợp lệ?) then (không)
+  :Báo lỗi, yêu cầu nhập lại;
+  goto ket_thuc
+endif
+:Tính lịch trống và giá từng đêm;
+:Trả lịch trống;
+
+|Người dùng|
+:Xem lịch, bấm tiếp tục;
+
+|Hệ thống|
+:Tính lại giá, áp mã giảm giá;
+:Trả tạm tính và tổng tiền;
+
+|Người dùng|
+:Nhập thông tin khách, đặt phòng;
+
+|Hệ thống|
+if (Đã đăng nhập và còn phòng?) then (không)
+  :Từ chối, báo lỗi;
+  goto ket_thuc
+endif
+:Tính lại tạm tính, so khớp tổng tiền;
+if (Tổng tiền khớp?) then (không)
+  :Yêu cầu xem lại giá;
+  goto ket_thuc
+endif
+:Tạo đơn chờ thanh toán;
+:Thông báo đối tác và quản trị viên;
+
+|Người dùng|
+:Chuyển sang thanh toán;
+
+|Hệ thống|
+label ket_thuc
+stop
+@enduml

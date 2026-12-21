@@ -1,0 +1,60 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequence {
+  ArrowColor #333333
+  ActorBorderColor #333333
+  LifeLineBorderColor #999999
+  ParticipantBackgroundColor white
+  ParticipantBorderColor #333333
+  BoxBackgroundColor white
+  BoxBorderColor #999999
+  FontSize 9
+}
+autonumber
+
+actor "Người dùng/Đối tác" as Requester
+participant "GD_HoTro" as UI
+participant "SupportController" as Ctrl
+participant "SupportService" as Svc
+database "TicketRepository" as TicketDB
+participant "Hệ thống thông báo" as Push
+
+Requester -> UI : điền tiêu đề, nội dung, loại
+UI -> Ctrl : gửi yêu cầu hỗ trợ
+Ctrl -> Svc : tạo phiếu
+alt Dữ liệu không hợp lệ
+  Svc --> UI : báo lỗi
+else Hợp lệ
+  Svc -> TicketDB : lưu phiếu mở
+  Svc -> Push : thông báo quản trị viên
+  Svc --> UI : phiếu và mã phiếu
+  UI --> Requester : xác nhận gửi
+end
+
+Requester -> UI : mở danh sách phiếu
+UI -> Ctrl : yêu cầu danh sách phiếu
+Ctrl -> Svc : lấy phiếu của mình
+Svc -> TicketDB : đọc danh sách
+Svc --> UI : danh sách phiếu
+
+opt Bổ sung thông tin
+  Requester -> UI : gửi phản hồi
+  UI -> Ctrl : gửi phản hồi bổ sung
+  Ctrl -> Svc : lưu phản hồi
+  alt Có quyền và phiếu chưa đóng
+    Svc -> TicketDB : lưu phản hồi, cập nhật thời điểm
+    Svc -> Push : thông báo quản trị viên
+  else Không hợp lệ
+    Svc --> UI : báo lỗi
+  end
+end
+
+Requester -> UI : mở lại phiếu
+UI -> Ctrl : yêu cầu chi tiết phiếu
+Ctrl -> Svc : lấy chi tiết
+Svc -> TicketDB : đọc phiếu và phản hồi
+Svc --> UI : chi tiết phiếu
+UI --> Requester : câu trả lời và trạng thái mới
+@enduml

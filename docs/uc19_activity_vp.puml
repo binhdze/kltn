@@ -1,0 +1,43 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #3C3C3C
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #3C3C3C
+skinparam ArrowColor #3C3C3C
+skinparam SwimlaneBorderColor #3C3C3C
+skinparam SwimlaneTitleBackgroundColor #F2F2F2
+
+title UC19 – Quản lý tài khoản người dùng
+
+|Quản trị viên|
+start
+:Mở danh sách tài khoản, nhập bộ lọc;
+:Chọn một tài khoản để xem chi tiết;
+:Chọn đổi vai trò hoặc khóa/mở khóa;
+
+|Hệ thống|
+if (Có quyền và thao tác hợp lệ?) then (không)
+  :Từ chối thao tác;
+  goto ket_thuc
+endif
+if (Tài khoản đã bị thay đổi bởi người khác?) then (có)
+  :Báo xung đột, tải lại trạng thái;
+  goto ket_thuc
+endif
+:Cập nhật vai trò hoặc trạng thái;
+if (Khóa tài khoản?) then (có)
+  :Thu hồi các phiên làm mới;
+endif
+:Ghi nhật ký kèm mã quản trị viên;
+:Trả kết quả;
+
+|Quản trị viên|
+:Xem danh sách cập nhật;
+
+|Hệ thống|
+label ket_thuc
+stop
+@enduml

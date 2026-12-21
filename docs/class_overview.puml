@@ -1,0 +1,172 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam class {
+  BackgroundColor white
+  BorderColor #333333
+  ArrowColor #333333
+  FontSize 11
+}
+skinparam package {
+  BorderColor #999999
+  BackgroundColor #F7FAFF
+  FontSize 12
+}
+hide empty members
+hide circle
+
+package "Tài khoản và xác thực" {
+  class User {
+    publicId
+    fullName
+    email
+    phone
+    role: user, admin, partner
+    status: active, inactive, banned, pending
+  }
+  class RefreshToken
+  class PendingRegistration
+  class Partner {
+    publicId
+    companyName
+    status
+  }
+}
+
+package "Danh mục dịch vụ" {
+  class ServiceEntity {
+    publicId
+    serviceType
+    status: draft, pending, active, inactive, rejected
+    basePrice
+  }
+  class HotelRoom {
+    roomCode
+    capacity
+    basePrice
+  }
+  class HotelRoomDay {
+    stayDate
+    price
+    capacity
+  }
+  class Destination
+  class Voucher {
+    code
+    discountType
+    value
+    maxUses
+    usedCount
+  }
+  class VoucherUsage
+  class Banner
+}
+
+package "Đặt chỗ và thanh toán" {
+  class OrderEntity {
+    orderCode
+    serviceType
+    status
+    paymentStatus
+    totalPrice
+    checkIn
+    checkOut
+  }
+  class PaymentTransactionEntity {
+    txnRef
+    method
+    amount
+    status
+  }
+  class PaymentAuditLog
+  class RefundEntity {
+    amount
+    status
+  }
+  class OrderCheckIn {
+    checkedInAt
+  }
+}
+
+package "Ví và chi trả đối tác" {
+  class PartnerWalletEntity {
+    balance
+  }
+  class PartnerWalletTransactionEntity {
+    type
+    amount
+  }
+  class PayoutRequestEntity {
+    amount
+    status
+  }
+}
+
+package "Tương tác" {
+  class ReviewEntity {
+    rating
+    content
+    partnerReply
+  }
+  class FavoriteEntity
+  class ConversationEntity
+  class ChatMessageEntity
+  class SupportTicket {
+    status
+    priority
+  }
+  class SupportMessage
+  class NotificationEntity
+}
+
+package "Lịch trình và nội dung" {
+  class TripPlan {
+    title
+  }
+  class Stop {
+    dayNumber
+    title
+  }
+  class TravelGuide {
+    title
+    status
+  }
+}
+
+User "1" -- "0..*" RefreshToken : sở hữu
+User "1" -- "0..1" Partner : hồ sơ đối tác
+Partner "1" -- "0..*" ServiceEntity : đăng dịch vụ
+ServiceEntity "1" -- "0..*" HotelRoom : có loại phòng
+HotelRoom "1" -- "0..*" HotelRoomDay : cấu hình đêm
+ServiceEntity "0..*" -- "0..1" Destination : thuộc điểm đến
+ServiceEntity "1" -- "0..*" ReviewEntity : nhận đánh giá
+User "1" -- "0..*" ReviewEntity : viết
+User "1" -- "0..*" FavoriteEntity : lưu
+FavoriteEntity "0..*" -- "1" ServiceEntity : tham chiếu
+
+User "1" -- "0..*" OrderEntity : đặt
+OrderEntity "0..*" -- "1" ServiceEntity : gồm dịch vụ
+OrderEntity "0..*" -- "0..1" HotelRoom : chọn phòng
+OrderEntity "0..*" -- "0..1" Voucher : áp mã
+Voucher "1" -- "0..*" VoucherUsage : lịch sử dùng
+OrderEntity "1" -- "0..*" PaymentTransactionEntity : thanh toán
+PaymentTransactionEntity "1" -- "0..*" PaymentAuditLog : nhật ký đối soát
+OrderEntity "1" -- "0..1" RefundEntity : hoàn tiền
+OrderEntity "1" -- "0..1" OrderCheckIn : check-in
+
+Partner "1" -- "1" PartnerWalletEntity : ví
+PartnerWalletEntity "1" -- "0..*" PartnerWalletTransactionEntity : bút toán
+PartnerWalletTransactionEntity "0..*" -- "0..1" OrderEntity : đối soát đơn
+Partner "1" -- "0..*" PayoutRequestEntity : yêu cầu rút
+PayoutRequestEntity "0..*" -- "0..1" PartnerWalletTransactionEntity : bút toán rút
+
+User "1" -- "0..*" ConversationEntity : tham gia
+ConversationEntity "1" -- "0..*" ChatMessageEntity : chứa
+User "1" -- "0..*" SupportTicket : gửi
+SupportTicket "1" -- "0..*" SupportMessage : trao đổi
+User "1" -- "0..*" NotificationEntity : nhận
+User "1" -- "0..*" TripPlan : tạo
+TripPlan "1" *-- "0..*" Stop : gồm
+Stop "0..1" -- "0..1" OrderEntity : liên kết
+@enduml

@@ -1,0 +1,72 @@
+{
+  "expo": {
+    "name": "VinTravel Mobile",
+    "slug": "vintravel-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#F6F8FC"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.vintravel.mobile",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "VinTravel dùng vị trí để tìm dịch vụ gần bạn và chỉ hướng đến điểm du lịch."
+      }
+    },
+    "android": {
+      "package": "com.vintravel.mobile",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundColor": "#0B1F3A"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "./plugins/withLocalApi",
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "VinTravel dùng ảnh bạn chọn để cập nhật ảnh đại diện.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "VinTravel dùng camera để hiển thị hướng đến điểm du lịch.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-sensors",
+        {
+          "motionPermission": "VinTravel dùng cảm biến chuyển động để xác định hướng camera trên màn chỉ hướng AR."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "VinTravel dùng vị trí để tìm dịch vụ gần bạn và chỉ hướng đến điểm du lịch."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "defaultChannel": "booking-updates"
+        }
+      ],
+      "expo-sharing"
+    ]
+  }
+}

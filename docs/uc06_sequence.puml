@@ -1,0 +1,57 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequence {
+  ArrowColor #333333
+  ActorBorderColor #333333
+  LifeLineBorderColor #999999
+  ParticipantBackgroundColor white
+  ParticipantBorderColor #333333
+  BoxBackgroundColor white
+  BoxBorderColor #999999
+  FontSize 9
+}
+autonumber
+
+actor "Người dùng" as User
+participant "GD_ThanhToan" as UI
+participant "PaymentController" as Ctrl
+participant "PaymentService" as Svc
+database "OrderRepository" as OrderDB
+database "PaymentTransactionRepository" as PayDB
+participant "Cổng thanh toán" as GW
+
+User -> UI : chọn phương thức thanh toán
+UI -> Ctrl : khởi tạo thanh toán
+Ctrl -> Svc : xử lý cho đơn
+Svc -> OrderDB : tìm đơn
+alt Đơn không hợp lệ
+  Svc --> UI : từ chối, thông báo
+else Hợp lệ
+  alt Chuyển khoản
+    Svc -> Svc : sinh mã VietQR
+  else Ví điện tử
+    Svc -> GW : tạo liên kết thanh toán
+    GW --> Svc : liên kết, mã QR
+  end
+  Svc -> PayDB : tạo hoặc dùng lại giao dịch chờ
+  Svc --> UI : thông tin thanh toán, hạn
+  UI --> User : hiển thị QR hoặc liên kết
+end
+
+User -> UI : đã thanh toán
+UI -> Ctrl : kiểm tra trạng thái
+Ctrl --> UI : trạng thái đơn
+
+GW -> Ctrl : thông báo kết quả
+Ctrl -> Svc : xử lý kết quả
+alt Hợp lệ và số tiền khớp
+  Svc -> PayDB : cập nhật thành công
+  Svc -> OrderDB : đánh dấu đã thanh toán
+  Svc -> Svc : ghi nhật ký, thông báo
+else Không hợp lệ
+  Svc -> PayDB : đánh dấu thất bại
+end
+UI --> User : thông báo đơn đã thanh toán
+@enduml

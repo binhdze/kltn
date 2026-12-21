@@ -1,0 +1,39 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequence {
+  ArrowColor #333333
+  ActorBorderColor #333333
+  LifeLineBorderColor #999999
+  ParticipantBackgroundColor white
+  ParticipantBorderColor #333333
+  FontSize 9
+}
+autonumber
+
+actor "Đối tác" as Partner
+participant "GD_CheckIn" as UI
+participant "OrderCheckInController" as Ctrl
+participant "OrderCheckInService" as Svc
+database "OrderRepository" as OrderDB
+participant "Bộ nhớ đệm token" as Cache
+
+Partner -> UI : quét mã QR
+UI -> Ctrl : gửi token và mã dịch vụ
+Ctrl -> Svc : xác minh token
+Svc -> Svc : giải mã và kiểm tra chữ ký
+alt Token sai hoặc hết hạn hoặc đã dùng
+  Svc --> UI : thông báo mã không hợp lệ
+else Token hợp lệ
+  Svc -> Cache : kiểm tra và đánh dấu đã dùng
+  Svc -> OrderDB : kiểm tra dịch vụ, trạng thái, ngày
+  alt Đơn không hợp lệ
+    Svc --> UI : từ chối check-in
+  else Hợp lệ
+    Svc -> OrderDB : ghi nhận check-in và người xác minh
+    Svc --> UI : thông tin khách và kết quả
+    UI --> Partner : check-in thành công
+  end
+end
+@enduml

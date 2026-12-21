@@ -1,0 +1,46 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam activity {
+  BackgroundColor #87CEEB
+  BorderColor #333333
+  FontSize 10
+  StartColor black
+  EndColor black
+}
+skinparam arrow {
+  Color #333333
+  FontSize 9
+}
+skinparam diamond {
+  BackgroundColor #87CEEB
+  BorderColor #333333
+}
+skinparam swimlane {
+  BorderColor #999999
+  TitleBackgroundColor #E5E5E5
+  BackgroundColor white
+  FontSize 11
+}
+
+|Quản trị viên hoặc Đối tác|
+start
+:Mở trang tổng quan, chọn khoảng thời gian;
+|System|
+if (Vai trò hợp lệ?) then (không)
+  :Báo không có quyền xem báo cáo;
+  stop
+endif
+if (Khoảng thời gian hợp lệ?) then (không)
+  :Yêu cầu chọn lại;
+  stop
+endif
+:Xác định phạm vi dữ liệu theo vai trò;
+:Tổng hợp đơn, doanh thu, người dùng, dịch vụ;
+:Tính tỷ lệ lấp đầy và tỷ lệ chuyển đổi;
+:Dựng chuỗi thời gian và bảng xếp hạng;
+|Quản trị viên hoặc Đối tác|
+:Xem thẻ chỉ số, biểu đồ, bảng dữ liệu;
+stop
+@enduml

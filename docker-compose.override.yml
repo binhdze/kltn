@@ -1,0 +1,4 @@
+services:
+  mysql:
+    volumes:
+      - ./server/db/02-sample-catalog.sql:/docker-entrypoint-initdb.d/02-sample-catalog.sql:ro

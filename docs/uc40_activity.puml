@@ -1,0 +1,56 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam activity {
+  BackgroundColor #87CEEB
+  BorderColor #333333
+  FontSize 10
+  StartColor black
+  EndColor black
+}
+skinparam arrow {
+  Color #333333
+  FontSize 9
+}
+skinparam diamond {
+  BackgroundColor #87CEEB
+  BorderColor #333333
+}
+skinparam swimlane {
+  BorderColor #999999
+  TitleBackgroundColor #E5E5E5
+  BackgroundColor white
+  FontSize 11
+}
+
+|Người dùng|
+start
+:Bấm chỉ hướng AR tại hoạt động có tọa độ;
+|System|
+if (Thiết bị hỗ trợ AR?) then (không)
+  :Hiển thị nút chỉ đường thường;
+  stop
+endif
+:Mở màn hình AR tới điểm đến;
+if (Đã có quyền camera và vị trí?) then (không)
+  :Yêu cầu cấp quyền;
+  if (Người dùng từ chối?) then (có)
+    :Hiển thị thông báo và nút mở cài đặt;
+    stop
+  endif
+endif
+:Lấy vị trí hiện tại và hướng camera;
+:Tính khoảng cách và góc lệch;
+:Hiển thị mũi tên, khoảng cách, gợi ý hướng;
+|Người dùng|
+:Di chuyển theo mũi tên chỉ dẫn;
+|System|
+if (Cách điểm đến khoảng 15 mét?) then (có)
+  :Hiển thị đã đến nơi;
+else (không)
+  :Cập nhật hướng và khoảng cách liên tục;
+endif
+|Người dùng|
+:Đóng màn hình hoặc mở bản đồ;
+@enduml

@@ -1,0 +1,56 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequence {
+  ArrowColor #333333
+  ActorBorderColor #333333
+  LifeLineBorderColor #999999
+  ParticipantBackgroundColor white
+  ParticipantBorderColor #333333
+  FontSize 9
+}
+autonumber
+
+actor "Đối tác" as Partner
+participant "GD_QuanLyPhong" as UI
+participant "HotelRoomController" as Ctrl
+participant "HotelRoomService" as Svc
+database "ServiceRepository" as ServiceDB
+database "HotelRoomRepository" as RoomDB
+database "OrderRepository" as OrderDB
+
+Partner -> UI : nhập thông tin loại phòng
+UI -> Ctrl : gửi thông tin loại phòng
+Ctrl -> Svc : tạo loại phòng
+Svc -> ServiceDB : kiểm tra khách sạn và chủ sở hữu
+alt Không đúng chủ hoặc dữ liệu sai
+  Svc --> UI : báo lỗi
+else Hợp lệ
+  Svc -> RoomDB : lưu phòng, sức chứa, giá
+  Svc --> UI : loại phòng mới
+end
+
+Partner -> UI : chỉnh sửa sức chứa hoặc tiện ích
+UI -> Ctrl : gửi thay đổi
+Ctrl -> Svc : cập nhật loại phòng
+Svc -> RoomDB : đọc loại phòng
+Svc -> OrderDB : kiểm tra số đã đặt tương lai
+alt Có đơn vượt sức chứa mới
+  Svc -> RoomDB : vẫn lưu
+  Svc --> UI : cảnh báo
+else Bình thường
+  Svc -> RoomDB : lưu thay đổi
+  Svc --> UI : loại phòng cập nhật
+end
+
+opt Ngưng hoặc xóa phòng
+  Svc -> OrderDB : kiểm tra đơn còn hiệu lực
+  alt Có đơn
+    Svc --> UI : không thể xóa, đề nghị ngưng
+  else Không
+    Svc -> RoomDB : ngưng hoặc xóa
+    Svc --> UI : đã cập nhật
+  end
+end
+@enduml

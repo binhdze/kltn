@@ -1,0 +1,50 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequence {
+  ArrowColor #333333
+  ActorBorderColor #333333
+  LifeLineBorderColor #999999
+  ParticipantBackgroundColor white
+  ParticipantBorderColor #333333
+  FontSize 9
+}
+autonumber
+
+actor "Quản trị viên" as Admin
+participant "GD_QuanLyTaiKhoan" as UI
+participant "UserAdminController" as Ctrl
+participant "UserAdminService" as Svc
+database "UserRepository" as UserDB
+database "RefreshTokenRepository" as TokenDB
+
+Admin -> UI : mở danh sách, nhập bộ lọc
+UI -> Ctrl : yêu cầu danh sách tài khoản
+Ctrl -> Svc : danh sách theo bộ lọc
+Svc -> UserDB : truy vấn có phân trang
+Svc --> UI : danh sách kèm vai trò và trạng thái
+
+Admin -> UI : chọn tài khoản xem chi tiết
+UI -> Ctrl : yêu cầu chi tiết tài khoản
+Ctrl -> Svc : lấy chi tiết
+Svc -> UserDB : đọc tài khoản
+Svc --> UI : hồ sơ, vai trò, trạng thái
+
+Admin -> UI : đổi vai trò hoặc khóa/mở khóa
+UI -> Ctrl : gửi thay đổi
+Ctrl -> Svc : cập nhật tài khoản
+Svc -> UserDB : đọc tài khoản
+alt Không đủ quyền hoặc tự khóa chính mình
+  Svc --> UI : từ chối thao tác
+else Đã bị người khác thay đổi
+  Svc --> UI : báo xung đột, tải lại
+else Hợp lệ
+  Svc -> UserDB : lưu vai trò hoặc trạng thái
+  opt Khóa tài khoản
+    Svc -> TokenDB : thu hồi phiên làm mới
+  end
+  Svc -> Svc : ghi nhật ký thay đổi
+  Svc --> UI : kết quả
+end
+@enduml

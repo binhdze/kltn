@@ -1,0 +1,88 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequence {
+  ArrowColor black
+  ActorBorderColor black
+  LifeLineBorderColor black
+  ParticipantBackgroundColor white
+  ParticipantBorderColor black
+  BoxBackgroundColor white
+  BoxBorderColor black
+  FontSize 10
+}
+autonumber
+
+actor "Khách" as Guest
+participant "Giao diện web / mobile" as UI
+participant "AuthController" as Ctrl
+participant "AuthService" as Svc
+database "Cơ sở dữ liệu" as DB
+participant "Dịch vụ thư điện tử" as Mail
+
+== Gửi yêu cầu OTP ==
+
+Guest -> UI : Nhập email và mật khẩu
+UI -> Ctrl : POST /auth/register/otp/request
+Ctrl -> Svc : requestRegistrationOtp(email, password)
+Svc -> DB : Kiểm tra email trong bảng người dùng
+DB --> Svc : Chưa tồn tại
+
+Svc -> DB : Tìm bản ghi chờ theo email
+DB --> Svc : Có bản ghi cũ hết hạn hoặc không có
+
+Svc -> Svc : Kiểm tra giới hạn 3 lần trong 10 phút
+Svc -> Svc : Sinh OTP 6 chữ số và băm bằng BCrypt
+
+alt Có bản ghi chờ hợp lệ
+  Svc -> DB : Cập nhật OTP, thời hạn và đặt lại số lần thử
+  note right of Svc : Giữ nguyên mật khẩu đã băm
+else Chưa có bản ghi chờ
+  Svc -> DB : Lưu bản ghi chờ gồm email, mật khẩu đã băm và OTP đã băm
+end
+
+Svc -> Mail : Gửi email chứa mã OTP
+Mail --> Svc : Gửi thành công
+Svc -> DB : Ghi nhật ký register_otp_request
+Svc --> Ctrl : Thành công
+Ctrl --> UI : Thông báo mã OTP đã được gửi
+UI --> Guest : Hiện hộp thoại nhập mã
+
+== Xác nhận OTP ==
+
+Guest -> UI : Nhập OTP và bấm Xác nhận
+UI -> Ctrl : POST /auth/register/otp/verify
+Ctrl -> Svc : verifyRegistrationOtp(email, otp)
+
+Svc -> Svc : Kiểm tra giới hạn 5 lần nhập sai
+Svc -> DB : Tìm bản ghi chờ theo email
+DB --> Svc : Trả về bản ghi chờ
+Svc -> DB : Kiểm tra email chưa có người dùng hoạt động
+DB --> Svc : Chưa tồn tại
+
+alt OTP sai hoặc hết hạn
+  Svc -> DB : Tăng số lần nhập sai
+  Svc --> Ctrl : Lỗi INVALID_OTP
+  Ctrl --> UI : Thông báo OTP sai hoặc hết hạn
+  UI --> Guest : Yêu cầu nhập lại hoặc gửi lại mã
+else OTP đúng và còn hạn
+  Svc -> DB : Kiểm tra số điện thoại bổ sung
+  Svc -> Svc : Tạo người dùng với trạng thái hoạt động
+  Svc -> DB : Lưu người dùng kèm thời điểm xác minh email
+  Svc -> DB : Xóa bản ghi chờ
+  Svc -> DB : Ghi nhật ký register_otp_verify thành công
+  Svc -> Svc : Phát access token và refresh token
+  Svc --> Ctrl : Trả về thông tin người dùng và token
+  Ctrl --> UI : Đăng ký thành công
+  UI --> Guest : Chuyển vào ứng dụng với phiên mới
+end
+
+== Trường hợp lỗi gửi email ==
+
+...Có thể xảy ra ngay sau bước gửi OTP...
+Mail --x Svc : Gửi thất bại
+Svc --> Ctrl : Lỗi EMAIL_DELIVERY_FAILED
+Ctrl --> UI : Thông báo không gửi được email
+UI --> Guest : Đề nghị thử lại sau
+@enduml

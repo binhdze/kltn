@@ -1,0 +1,45 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #3C3C3C
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #3C3C3C
+skinparam ArrowColor #3C3C3C
+skinparam SwimlaneBorderColor #3C3C3C
+skinparam SwimlaneTitleBackgroundColor #F2F2F2
+
+title UC09 – Lưu và bỏ lưu dịch vụ yêu thích
+
+|Người dùng|
+start
+:Bấm biểu tượng yêu thích trên dịch vụ;
+
+|Hệ thống|
+if (Đã đăng nhập?) then (không)
+  :Mở trang đăng nhập;
+  goto ket_thuc
+endif
+if (Dịch vụ tồn tại và hoạt động?) then (không)
+  :Báo dịch vụ không khả dụng;
+  goto ket_thuc
+endif
+if (Thao tác là thêm?) then (có)
+  if (Đã có bản ghi?) then (không)
+    :Tạo bản ghi yêu thích;
+  else (có)
+    :Giữ nguyên bản ghi;
+  endif
+else (không)
+  :Xóa bản ghi nếu tồn tại;
+endif
+:Trả trạng thái đã lưu hoặc chưa lưu;
+
+|Người dùng|
+:Cập nhật biểu tượng và số lượt yêu thích;
+
+|Hệ thống|
+label ket_thuc
+stop
+@enduml

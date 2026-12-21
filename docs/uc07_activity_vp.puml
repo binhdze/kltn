@@ -1,0 +1,47 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #3C3C3C
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #3C3C3C
+skinparam ArrowColor #3C3C3C
+skinparam SwimlaneBorderColor #3C3C3C
+skinparam SwimlaneTitleBackgroundColor #F2F2F2
+
+title UC07 – Hủy đơn và yêu cầu hoàn tiền
+
+|Người dùng|
+start
+:Chọn đơn, nhập lý do, bấm hủy;
+
+|Hệ thống|
+if (Chủ đơn và đơn chưa hủy?) then (không)
+  :Báo lỗi;
+  goto ket_thuc
+endif
+:Đặt đơn đã hủy, ghi lý do và thời điểm;
+:Nhả chỗ cho hệ thống;
+
+|Người dùng|
+:Xem đơn đã hủy;
+if (Đơn đã thanh toán và muốn hoàn tiền?) then (có)
+  :Nhập lý do và số tiền;
+  |Hệ thống|
+  if (Đủ điều kiện hoàn tiền?) then (không)
+    :Báo lỗi, yêu cầu nhập lại;
+    goto ket_thuc
+  endif
+  :Tạo phiếu hoàn tiền chờ duyệt;
+  :Thông báo quản trị viên;
+  |Người dùng|
+  :Theo dõi trạng thái phiếu;
+else (không)
+  :Kết thúc;
+endif
+
+|Hệ thống|
+label ket_thuc
+stop
+@enduml
