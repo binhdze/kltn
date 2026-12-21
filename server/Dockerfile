@@ -31,6 +31,7 @@ RUN groupadd --system --gid 1001 spring \
     && useradd --system --uid 1001 --gid spring spring
 
 COPY --from=build /workspace/server/target/*.jar app.jar
+RUN mkdir -p /app/uploads && chown -R spring:spring /app
 
 USER spring:spring
 EXPOSE 4000
